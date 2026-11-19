@@ -51,7 +51,7 @@ Notes on the definitions.
 
 - **Condorcet winner.** If one model has a positive margin against every other model, the maximal lottery puts probability 1 on it. Then top-1 is that model.
 - **Strict changes only.** A margin of exactly zero leaves several lotteries optimal, so the result would depend on the LP solver. We count a change only when the new top model is strictly ahead.
-- **Second indicator for lotteries.** We also report when the support of the lottery (the bipartisan set) changes. This is a weaker event than a top-1 change.
+- **Second indicator for lotteries.** We planned to report when the support of the lottery (the bipartisan set) changes. We report it only where it is well defined: when the top model starts with probability 1, the support changes exactly when the top model stops being the Condorcet winner, and that count is our lower bound (10 for the maximal lottery, 6 at ρ = 0). When the lottery is already mixed, the support returned by an LP solver is not unique at ties, so we do not report it.
 - **Iterative maximal lotteries.** Solve the lottery, remove its winners, and solve again. If a tier is tied, the top-5 set includes every model in the tiers that cover the first five places.
 - **Robust lottery at ρ = 0.** It mixes per-language margin matrices by each language's share of votes. This is not identical to the maximal lottery on pooled votes, so we compute both and report whether they agree. After dropping votes we recompute the language shares, since the whole pipeline is rerun on the remaining votes.
 - **Margins.** We use Khalaf et al.'s normalized margins with their Laplace smoothing (η = 1). Unnormalized margins (Lanctot et al.) give the same Condorcet winner, because only the signs matter. They can differ only when the lottery is mixed, and we report them as a contrast in that case.
@@ -137,6 +137,7 @@ The main deliverable is one table: rule, original top-1, drop count, bound type 
 | ρ = 0, 0.4, 1 | ρ = 0 to 1 in steps of 0.1 for the top-1 | The full curve tests H2 better than three points |
 | Compare with random drops of 1% | Random drops of seven sizes, up to 5% | To compare chosen and random votes at the same count |
 | Check lotteries against Khalaf et al.'s Figure 4 | Checked vote counts, code and LP; Figure 4 not rerun | Figure 4 shows bootstrap means, not the point estimate |
+| Report support changes for every lottery | Reported only where the top model starts at 100% | Elsewhere the solver's support is not unique at ties |
 | Style-controlled BT (optional) | Not done | Outside the main comparison |
 
 ## References
