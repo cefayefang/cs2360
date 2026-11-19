@@ -93,18 +93,29 @@ def run_main() -> None:
         _log(f"main BT top-{k} exhaustive check: {n}")
 
     # ---- lotteries, top-1 ----
+    # Three searches, cheapest first; each later one only looks for something smaller.
     for rho in [None] + RHO_GRID:
-        g = search.lottery_greedy_top1(t, rho)
-        s = search.lottery_single_cell(t, rho, k=1, best=g.n_dropped)
-        best = s if (s.found and (not g.found or s.n_dropped < g.n_dropped)) else g
-        best.lower_bound = g.lower_bound
-        one = search.lottery_one_vote(t, rho, k=1) if best.n_dropped and best.n_dropped > 1 else None
-        if best.lower_bound is None and best.n_dropped and best.n_dropped > 1 and one is None:
-            best.lower_bound = 2
-        _log(f"main {best.rule} top-1: {best.n_dropped} (lower bound {best.lower_bound}) via {best.method}")
+        lb = search.condorcet_lower_bound(t, rho)
+        sc = search.lottery_single_cell(t, rho, k=1)
+        cands = [sc] if sc.found else []
+        ub = min(c.n_dropped for c in cands) if cands else 30
+        oo = search.lottery_one_opponent(t, rho, max_n=min(ub - 1, 9)) if ub > 1 else None
+        if oo is not None and oo.found:
+            cands.append(oo)
+            ub = oo.n_dropped
+        gr = search.lottery_greedy_top1(t, rho, max_steps=ub - 1) if ub > 1 else None
+        if gr is not None and gr.found:
+            cands.append(gr)
+        best = min(cands, key=lambda c: c.n_dropped)
+        if lb is None:                      # top model already shares probability: only the 1-vote check is certified
+            lb = 1 if best.n_dropped == 1 or search.lottery_one_vote(t, rho, k=1) is not None else 2
+        best.lower_bound = lb
+        _log(f"main {best.rule} top-1: {best.n_dropped} (lower bound {lb}) via {best.method}")
         d = best.to_dict()
         d["rho"] = rho
-        d["greedy_n"], d["single_cell_n"] = g.n_dropped, s.n_dropped
+        d["single_cell_n"] = sc.n_dropped
+        d["one_opponent_n"] = oo.n_dropped if oo is not None else None
+        d["greedy_n"] = gr.n_dropped if gr is not None else None
         results.append(d)
 
     # ---- lotteries, top-5 ----

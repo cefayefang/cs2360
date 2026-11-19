@@ -2,6 +2,8 @@
 
 CS 2360r Project Proposal, version 2 · Team 5 (Faye Fang, Evonne Chen) · Nov 19, 2026 · @Faye Fang
 
+> **Status (Nov 19, 2026).** The plan below has been carried out. Results are in [`results.md`](results.md). Section 8 lists what changed during execution; sections 4 and 5 have been updated to match what was run.
+
 ## 1. Motivation
 
 We ask whether newer ranking rules for LLM leaderboards avoid the weakness Huang et al. (2026) found in Bradley–Terry (BT): a top model that depends on a handful of votes.
@@ -56,21 +58,21 @@ Notes on the definitions.
 
 ## 4. Data
 
-All experiments use [arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k): 135,634 votes on 53 models, April to July 2025. An outside analysis reports that about 27.5% of the votes are ties (Tie or Both Bad). We confirm both figures when we load the data.
+All experiments use [arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k): 135,634 votes on 53 models, April to July 2025. Of these, 37,286 (27.5%) are ties (Tie or Both Bad). We confirmed both figures on loading the data.
 
 | Experiment | Votes | Models | Rules | Purpose |
 | --- | --- | --- | --- | --- |
 | RQ1 | All 135,634 | 53 | BT | Direct comparison with Huang et al.'s 57,477 votes |
 | Main (RQ2, RQ3) | Khalaf et al.'s subset: 37,109 votes in English, Polish, Russian, Chinese | 23 | BT, maximal lottery, robust lottery | All rules on one shared set of votes |
-| Secondary | All 135,634 | 53 | BT, maximal lottery | Does the BT vs. lottery result hold at full scale? |
+| Secondary | All 135,634 | 53 | Maximal lottery | Is the lottery well posed at full scale? (It is not; see Results, section 7.) |
 
 We do no cleaning beyond what each rule requires, and we report how many votes each filter removes.
 
 - **Ties.** BT keeps ties, counted as one win and one loss as on Arena. The lotteries ignore ties by definition, since n_ij counts only decided votes. Dropping a tie can change BT but never a lottery.
 - **Same-votes check.** We also fit BT without ties, so that every rule sees exactly the same votes.
 - **Reporting.** The main number is a count of votes. Percentages use the total votes of the experiment as the denominator, for every rule.
-- **Preprocessing check.** We first reproduce Khalaf et al.'s per-language vote counts (Table B.2). Their paper does not say whether 37,109 includes ties; the reproduction will tell us.
-- **Full-scale caveat.** With 53 models some pairs have few or no votes, so a strict Condorcet winner may not exist. Khalaf et al. restrict to 23 models for this reason. That is why the full-scale run is secondary.
+- **Preprocessing check.** We reproduce Khalaf et al.'s per-language vote counts (Table B.2) exactly: 26,172 English, 4,842 Polish, 3,530 Russian, 2,565 Chinese. The total of 37,109 includes ties. Their released code confirms the tie handling and the smoothing we use.
+- **Full-scale caveat.** With 53 models, 177 of 1,378 pairs have no votes and no Condorcet winner exists, so the lottery is not well posed. Khalaf et al. restrict to 23 models for this reason. We use the full data for BT (RQ1) and report the breakdown as a finding.
 
 ## 5. Method
 
@@ -80,16 +82,18 @@ For every rule we search for a small set of votes whose removal changes the top-
 
 **Search, by rule.**
 
-1. **BT.** AMIP with Huang et al.'s code. AMIP estimates each vote's influence on the score gap between two models, drops the most influential votes, and refits.
-2. **Maximal lottery with a Condorcet winner.** Read the winner's lead in votes over each opponent from the vote table. The smallest lead is a lower bound on the drop count: while every lead stays positive, the winner stays at probability 1. We drop that many votes plus one, re-solve the LP, and continue with step 3 if the top-1 has not changed.
-3. **Maximal lottery without a Condorcet winner, and robust lotteries.** Greedy dropping. At each step, drop one vote from the cell that most lowers the winner's worst-case margin under the rule, then re-solve the LP. Stop when the top-k changes.
+1. **BT.** AMIP, in our own implementation on vote counts. AMIP estimates each vote's influence on the score gap between two models, drops the most influential votes, and refits. We validate the implementation by reproducing Huang et al.'s results on their data: 2 votes for the top-1 and 3 for the top-5.
+2. **Lower bound for lotteries.** While the top model has a positive worst-case margin against every opponent, it holds probability 1 (Khalaf et al., Theorem 8). The fewest votes that end this are a lower bound on the top-1 drop count. We compute it by enumerating how many of the top model's wins against one opponent to drop in each language.
+3. **Upper bounds for lotteries.** Three searches, each re-solving the LP: a scan that drops votes from one cell at a time; an enumeration over one opponent with the drops split across languages; and a greedy search that drops one vote per step, choosing the cell that most lowers the top model's probability lead, with ties broken by its worst-case margin. We keep the smallest count. For the top-5 we use the one-cell scan with iterative lotteries.
+4. **Strict changes.** A top-1 change counts only if, in every optimal lottery after the drops, some other model has more probability than the old top model. We check this with a second LP, so the result does not depend on how the solver breaks ties.
+5. **Very small counts.** For lotteries we try every single vote; for BT every set of one or two votes. A negative answer certifies that the drop count is larger.
 
 **Cells.** Votes on the same model pair, with the same winner and in the same language group, are interchangeable for these rules. With 23 models and 4 languages there are about 2,000 cells, so the greedy search tries about 2,000 candidates per step instead of 37,109.
 
 **Are the numbers comparable?** The algorithms differ because the rules differ. BT is a smooth statistical model, so derivatives (influence functions) work. A voting rule changes only when a vote count crosses zero, so counting works. Both measure the same quantity. The risk is that one search is weaker and makes its rule look sturdier than it is. We check this in two ways.
 
 - We run the greedy search on BT as well and compare it with AMIP. Close numbers mean the comparison does not depend on the search.
-- For the maximal lottery, the Condorcet lower bound shows how tight the greedy result is.
+- For the lotteries, the lower bound shows how tight the count is. Where the two meet, the count is exact.
 
 **Reading the results.** If the more fragile rule's upper bound is below the other rule's lower bound, the conclusion is certain. Otherwise we state it as: under the same search effort, we found no smaller set.
 
@@ -97,7 +101,7 @@ For every rule we search for a small set of votes whose removal changes the top-
 
 **RQ3.** For every dropped set we record the model pair, the language group, whether the vote is a tie, and how many votes that pair has in total.
 
-**Validation.** Before any dropping, we check our BT fit against the public leaderboard and our lotteries against Khalaf et al.'s Figure 4.
+**Validation.** Before any dropping, we reproduce Khalaf et al.'s vote counts and check our lottery LP against a direct formulation and against hand-computed cases (`tests/`). Our robust lottery at ρ = 1 has a higher worst-group win rate under their margins than the weights printed in their Figure 1, which come from a different, cost-constrained analysis. We did not rerun their 200-sample bootstrap behind Figure 4.
 
 ## 6. Plan
 
@@ -123,6 +127,18 @@ The main deliverable is one table: rule, original top-1, drop count, bound type 
 - **Style-controlled BT.** It is optional. It belongs to RQ1 only, and each vote carries covariates, so votes are not interchangeable and the cell shortcut does not apply.
 - **Future work.** Adding and flipping votes, as Oyarhoseini et al. (2026) do for BT; exact or certified drop counts for lotteries; other group labels.
 
+## 8. Changes made during execution
+
+| Planned | Done | Reason |
+| --- | --- | --- |
+| BT with Huang et al.'s code | Our own AMIP on vote counts | It runs on the same count tables as the lotteries; it reproduces their published numbers |
+| Secondary run: BT against the maximal lottery on all 53 models | Full data used for BT only; the lottery's breakdown is reported | 177 model pairs have no votes, so the lottery is not well posed |
+| Greedy search for lotteries | Lower bound plus three searches | The greedy alone was misled at exact ties and was not the smallest at small ρ |
+| ρ = 0, 0.4, 1 | ρ = 0 to 1 in steps of 0.1 for the top-1 | The full curve tests H2 better than three points |
+| Compare with random drops of 1% | Random drops of seven sizes, up to 5% | To compare chosen and random votes at the same count |
+| Check lotteries against Khalaf et al.'s Figure 4 | Checked vote counts, code and LP; Figure 4 not rerun | Figure 4 shows bootstrap means, not the point estimate |
+| Style-controlled BT (optional) | Not done | Outside the main comparison |
+
 ## References
 
 - Broderick, Giordano & Meager (2020). [An automatic finite-sample robustness metric](https://arxiv.org/abs/2011.14999).
@@ -139,4 +155,4 @@ The main deliverable is one table: rule, original top-1, drop count, bound type 
 - Oyarhoseini, Lin & Karimi (2026). [A unified perturbation framework for analyzing leaderboard stability and manipulation](https://arxiv.org/abs/2605.15761).
 - Siththaranjan, Laidlaw & Hadfield-Menell (2024). [Distributional preference learning](https://arxiv.org/abs/2312.08358). ICLR.
 - Xia (2012). [Computing the margin of victory for various voting rules](https://econcs.seas.harvard.edu/resource/xiaec12pdf). ACM EC.
-- Data: [lmarena-ai/arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k). Vote and tie counts are as reported by an outside analysis and will be confirmed on loading; see also [LMArena's data release post](https://news.lmarena.ai/opendata-july2025).
+- Data: [lmarena-ai/arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k); [lmarena-ai/arena-human-preference-55k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-55k) for the replication. Code for Khalaf et al.: [anonymized repository](https://anonymous.4open.science/r/Robust-AI-Evaluation-through-Maximal-Lotteries-7172).

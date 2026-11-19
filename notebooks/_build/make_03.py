@@ -104,6 +104,13 @@ infl_win, infl_tie = search._bt_influences(wins, ties, True, theta, top, after)
 gap0 = theta[top] - theta[after]
 print(f'BT lead over {SHORT(main.models[after])}: {elo(theta):.1f} Elo. Largest first-order effect of one vote: {abs(infl_win.min()) / gap0:.2%} of the lead.')
 save_table(bt_curve, 'rq3_bt_lead_curve'); bt_curve.iloc[::6]"""),
+md("""Why does the robust lottery at ρ = 0 need fewer votes than the pooled maximal lottery, when one vote has about the same leverage in both? Two reasons: Gemini's mixed margin over its closest opponent starts out smaller than its pooled margin, and in a small language the leverage of each further vote grows as the cell empties."""),
+code("""a = mi['chatgpt-4o-latest-20250326']
+Ms = rules.group_margins(main)
+closest = pd.DataFrame(dict(language=[LANG_NAME[g] for g in gi], gemini_wins=main.wins[:, top, a], chatgpt_4o_wins=main.wins[:, a, top],
+                            smoothed_margin=Ms[:, top, a].round(3), share_w0=w0.round(3)))
+print(f'Pooled margin: {rules.margin_matrix(pool.wins[0])[top, a]:.4f}   Mixed margin at rho = 0: {float(w0 @ Ms[:, top, a]):.4f}')
+save_table(closest, 'rq3_closest_opponent'); closest"""),
 md("## Figure"),
 code("""fig, axs = plt.subplots(1, 3, figsize=(FULL_WIDTH, 2.45), gridspec_kw={'width_ratios': [1.05, 1, 1.05]})
 
@@ -120,15 +127,18 @@ ax.set_yticks(range(len(bars))); ax.set_yticklabels([b[0] for b in bars[::-1]], 
 ax.set_xlim(0, 1); ax.set_xticks([0, .5, 1]); ax.set_xticklabels(['0', '50%', '100%']); ax.set_xlabel('Share by prompt language')
 ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=LANG_COLOR[g]) for g in langs], labels=[LANG_NAME[g] for g in langs],
           loc='upper center', bbox_to_anchor=(.42, -.3), ncol=4, frameon=False, fontsize=6.8, columnspacing=.7, handlelength=.9)
-panel_title(ax, 'a', 'Dropped votes by language')
+panel_title(ax, 'a', 'Language of dropped votes')
 
 # (b) how far one vote moves the margin each rule uses
 ax = axs[1]
 x = np.arange(4)
 for off, col, key, lab in [(-.22, COLOR['Maximal lottery'], 'pooled', 'Maximal lottery'), (0, RHO_COLOR[0.0], 'rho0', 'Robust, ρ = 0'), (.22, RHO_COLOR[1.0], 'rho1', 'Robust, ρ = 1')]:
     ax.bar(x + off, lev_med[key].to_numpy(), width=.2, color=col, label=lab)
-ax.set_yscale('log'); ax.set_xticks(x); ax.set_xticklabels([LANG_NAME[g] for g in langs], fontsize=7.4)
-ax.set_ylabel('Margin change from one vote'); y_grid(ax)
+ax.set_yscale('log'); ax.set_xticks(x); ax.set_xticklabels([g.upper() for g in langs])
+ax.set_yticks([.003, .01, .03]); ax.set_yticklabels(['0.003', '0.01', '0.03'])
+from matplotlib.ticker import NullFormatter
+ax.yaxis.set_minor_formatter(NullFormatter()); ax.set_ylim(.002, .25)
+ax.set_ylabel('Margin change per vote'); y_grid(ax)
 ax.legend(frameon=False, fontsize=6.8, loc='upper left', handlelength=1.1, borderaxespad=.1)
 panel_title(ax, 'b', 'Leverage of one vote')
 
@@ -139,12 +149,11 @@ ax.axhline(0, color=MUTED, ls='--', lw=.7)
 for (lab, rule, method), col, dy in zip(RULES5[1:], RCOL[1:], [0, 0, 0, 0]):
     n = int(pick(rule, 'top1', method).n_dropped)
     ax.axvline(n, color=col, lw=1.0, ymax=.93)
-ax.text(14, bt_curve.bt_lead_elo.max() * .98, 'lotteries flip\\nafter 2 to 10 votes', fontsize=7, color=COLOR['Robust lottery'], va='top')
-ax.annotate(f'BT flips after {n_bt}', (n_bt, 0), xytext=(n_bt - 6, bt_curve.bt_lead_elo.max() * .32), ha='right', fontsize=7.4, color=COLOR['BT'],
-            arrowprops=dict(arrowstyle='-', color=COLOR['BT'], lw=.6))
+ax.text(16, 2.5, 'lotteries flip\\nafter 2 to 10 votes', fontsize=7.2, color=COLOR['Robust lottery'], va='bottom')
+ax.text(n_bt, bt_curve.bt_lead_elo.max() * .62, f'BT flips after\\n{n_bt} votes', ha='right', fontsize=7.2, color=COLOR['BT'])
 ax.set_xlabel('Votes dropped (most harmful first)'); ax.set_ylabel("BT lead of the top model (Elo)")
 y_grid(ax); panel_title(ax, 'c', "BT's lead erodes slowly")
-fig.tight_layout(w_pad=1.0)
+fig.tight_layout(w_pad=1.9)
 save_figure(fig, 'rq3_mechanism')"""),
 ]
 nbf.write(nb, Path(__file__).resolve().parents[1] / '03_rq3_dropped_votes.ipynb')

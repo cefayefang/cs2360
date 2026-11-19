@@ -1,0 +1,7 @@
+rule,drop_count,bound,percent_of_votes,before,after,search
+BT,195,upper bound,0.5255,gemini-2.5-pro,deepseek-r1,AMIP + refit
+BT (no ties),182,upper bound,0.6731,gemini-2.5-pro,deepseek-r1,AMIP + refit
+Maximal lottery,10,exact,0.0269,gemini-2.5-pro,chatgpt-4o,single-cell scan
+"Robust lottery, ρ = 0",6,exact,0.0162,gemini-2.5-pro,chatgpt-4o,one-opponent enumeration
+"Robust lottery, ρ = 0.4",3,between 2 and 3,0.0081,gemini-2.5-pro,llama-4-maverick-exp,single-cell scan
+"Robust lottery, ρ = 1",2,exact,0.0054,gemini-2.5-pro,llama-4-maverick-exp,single-cell scan

@@ -70,7 +70,7 @@ code("""chk = []
 for rule in ['BT', 'BT (no ties)']:
     chk.append(dict(rule=rule, AMIP=int(pick(rule, 'top1', 'AMIP').n_dropped), greedy=int(pick(rule, 'top1', 'greedy').n_dropped)))
 chk = pd.DataFrame(chk); display(chk)
-lot = R[R.target.eq('top1') & R.rho.notna() | R.rule.eq('Maximal lottery') & R.target.eq('top1')][['rule', 'greedy_n', 'single_cell_n', 'n_dropped', 'lower_bound']]
+lot = R[R.target.eq('top1') & R.rho.notna() | R.rule.eq('Maximal lottery') & R.target.eq('top1')][['rule', 'single_cell_n', 'one_opponent_n', 'greedy_n', 'n_dropped', 'lower_bound', 'method']]
 save_table(lot, 'lottery_search_agreement'); display(lot)
 print('Exhaustive BT checks:', raw['checks'])"""),
 md("""- For BT, AMIP and the greedy search return the same count, and no set of one or two votes changes the top-1. The BT number is still an upper bound: no certified lower bound exists for BT.
@@ -101,9 +101,18 @@ base = B.pivot_table(index='rule', columns='n_random', values='frac_changed')
 base = base.reindex(['BT', 'Maximal lottery', 'Robust lottery rho=0', 'Robust lottery rho=0.4', 'Robust lottery rho=1'])
 save_table(base.reset_index(), 'random_baseline')
 print('Share of', int(B.n_rep.iloc[0]), 'random drops of each size that change the top-1'); base"""),
+md("## 8. Secondary: the maximal lottery on all 53 models"),
+code("""full = json.loads((RAW_DIR / 'full.json').read_text())
+sec = pd.DataFrame([dict(models=full['n_models'], votes=full['n_votes'], model_pairs=full['n_pairs'], pairs_without_votes=full['pairs_without_votes'],
+                         pairs_under_10_votes=full['pairs_under_10'], condorcet_winner=full['condorcet_winner'] or 'none',
+                         lottery=', '.join(f'{k} {v:.2f}' for k, v in full['lottery'].items()),
+                         top_model_votes=full['top_model_votes'], opponents_top_model_never_met=full['top_model_opponents_never_met'],
+                         top1_drop_count=full['top1']['n_dropped'], new_top=', '.join(full['top1']['after']))]).T
+save_table(sec.T, 'secondary_full_lottery'); sec"""),
+md("""With all 53 models the maximal lottery is not well posed: 177 of 1,378 model pairs have no votes, there is no Condorcet winner, and most of the probability goes to a preview model with few votes that never met many of its rivals. We therefore use the full data for BT only (notebook 01) and report this as a finding."""),
 md("## Figures"),
 code("""fig, axs = plt.subplots(1, 3, figsize=(FULL_WIDTH, 2.45), gridspec_kw={'width_ratios': [1.05, 1.05, 1]})
-labels = ['BT', 'Maximal\\nlottery', 'Robust\\nρ = 0', 'Robust\\nρ = 0.4', 'Robust\\nρ = 1']
+labels = ['BT', 'Max.\\nlottery', 'Robust\\nρ = 0', 'Robust\\nρ = 0.4', 'Robust\\nρ = 1']
 keys = [ROWS[0], ROWS[2], ROWS[3], ROWS[4], ROWS[5]]
 cols = [COLOR['BT'], COLOR['Maximal lottery'], RHO_COLOR[0.0], RHO_COLOR[0.4], RHO_COLOR[1.0]]
 for ax, target, letter, head in [(axs[0], 'top1', 'a', 'Votes to change the top-1'), (axs[1], 'top5', 'b', 'Votes to change the top-5')]:
@@ -112,7 +121,7 @@ for ax, target, letter, head in [(axs[0], 'top1', 'a', 'Votes to change the top-
     for x, v in enumerate(vals):
         ax.text(x, v * 1.18, str(v), ha='center', va='bottom', fontsize=8.2, color=INK)
     ax.set_yscale('log'); ax.set_ylim(.6, max(vals) * 4)
-    ax.set_xticks(range(5)); ax.set_xticklabels(labels, fontsize=7.1)
+    ax.set_xticks(range(5)); ax.set_xticklabels(labels, fontsize=6.9)
     ax.set_ylabel('Votes dropped (of 37,109)'); y_grid(ax); panel_title(ax, letter, head)
 
 ax = axs[2]
@@ -121,7 +130,7 @@ ax.axhline(int(pick('Maximal lottery', 'top1').n_dropped), color=COLOR['Maximal 
 ax.text(1.0, int(pick('Maximal lottery', 'top1').n_dropped) + .35, 'Maximal lottery (pooled)', ha='right', fontsize=7, color=COLOR['Maximal lottery'])
 ax.set_ylim(0, int(pick('Maximal lottery', 'top1').n_dropped) + 2.2)
 ax.set_xlabel(r'Robustness radius $\\rho$'); ax.set_ylabel('Votes to change the top-1')
-y_grid(ax); panel_title(ax, 'c', 'More robust, more fragile')
+y_grid(ax); panel_title(ax, 'c', 'Larger ρ, fewer votes')
 fig.tight_layout(w_pad=1.1)
 save_figure(fig, 'main_comparison')"""),
 code("""sizes = sorted(B.n_random.unique())
@@ -134,8 +143,11 @@ for nm, lab, c, mk in zip(names, nice, cols, marks):
     d = B[B.rule == nm].sort_values('n_random')
     ax.plot(d.n_random, 100 * d.frac_changed, f'-{mk}', color=c, ms=3.2, lw=1.2, label=lab)
 ax.set_xscale('log'); ax.set_xlabel('Votes dropped at random'); ax.set_ylabel('Runs where the top-1 changed (%)')
-ax.set_ylim(-3, 103); y_grid(ax); panel_title(ax, 'a', 'Random drops')
-ax.legend(frameon=False, fontsize=7.2, loc='upper left')
+ax.set_ylim(-.25, 6); y_grid(ax); panel_title(ax, 'a', 'Random drops rarely matter')
+worst_rand = B.loc[B.frac_changed.idxmax()]
+ax.annotate(f'{100 * worst_rand.frac_changed:.1f}% of runs, with 5% of votes dropped', (worst_rand.n_random, 100 * worst_rand.frac_changed),
+            xytext=(60, 3.6), fontsize=7.2, color=RHO_COLOR[1.0], arrowprops=dict(arrowstyle='-', color=RHO_COLOR[1.0], lw=.6))
+ax.legend(frameon=False, fontsize=7.2, loc='upper left', ncol=2, columnspacing=1.0, handlelength=1.5)
 
 ax = axs[1]
 one_pct = min(sizes, key=lambda s: abs(s - round(.01 * N)))
@@ -147,8 +159,8 @@ ax.barh(y - .17, rand, color='#D0D8DF', height=.3)
 for yy, w, r_ in zip(y, worst, rand):
     ax.text(101, yy + .17, f'{w} chosen votes', va='center', fontsize=7, color=INK)
     ax.text(max(r_, 0) + 1.5, yy - .17, f'{r_:.1f}% at random', va='center', fontsize=7, color=MUTED)
-ax.set_yticks(y); ax.set_yticklabels(nice, fontsize=7.4); ax.set_xlim(0, 150); ax.set_xticks([0, 50, 100])
-ax.set_xlabel('Runs where the top-1 changed (%)'); x_grid(ax); panel_title(ax, 'b', 'Same number of votes')
+ax.set_yticks(y); ax.set_yticklabels(nice, fontsize=7.4); ax.set_xlim(0, 165); ax.set_xticks([0, 50, 100])
+ax.set_xlabel('Runs where the top-1 changed (%)'); x_grid(ax); panel_title(ax, 'b', 'Chosen votes against random votes')
 fig.tight_layout(w_pad=1.4)
 save_figure(fig, 'random_baseline')"""),
 ]

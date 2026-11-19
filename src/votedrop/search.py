@@ -309,21 +309,21 @@ def _prep(table: VoteTable, rho):
 
 
 def condorcet_lower_bound(table: VoteTable, rho, max_n: int = 40) -> int | None:
-    """Fewest votes that stop the top model from being a strict Condorcet winner (rho = 0 or pooled only).
+    """Fewest votes that stop the top model from being a strict (robust) Condorcet winner.
 
-    While the top model beats every opponent under the rule's margin matrix, it is the unique
-    lottery, so no smaller set of drops can change the top-1. Only votes the top model won
-    against one opponent can lower that margin, so we enumerate how many of them to drop in
-    each group and recompute the rule exactly. (Drops in other cells move the group shares by
-    about 1/N each, which is three orders of magnitude too small to matter here.)
-    Returns None if the top model is not a strict Condorcet winner.
+    While the top model's worst-case margin against every opponent is positive, putting 100%
+    on it is the unique lottery (Khalaf et al., Theorem 8), so no smaller set of drops can
+    change the top-1. Only votes the top model won against an opponent can lower its margin
+    against that opponent, so we enumerate how many such votes to drop in each group and
+    recompute exactly. (Drops in other cells move the group shares by about 1/N each, three
+    orders of magnitude too little to matter here.)
+    Returns None if the top model is not a strict robust Condorcet winner to begin with.
     """
     t, r = _prep(table, rho)
-    if r > 0:
-        return None
     Ms, w0 = lottery_inputs(t)
-    cw = rules.condorcet_winner(np.tensordot(w0, Ms, axes=1))
-    if cw is None:
+    p, _ = rules.solve_lottery(Ms, w0, r)
+    cw = int(np.argmax(p))
+    if pure_value(Ms, w0, r, cw) <= 0:
         return None
     K = len(t.groups)
     for n in range(1, max_n + 1):
@@ -336,11 +336,48 @@ def condorcet_lower_bound(table: VoteTable, rho, max_n: int = 40) -> int | None:
                     continue
                 t.wins[:, cw, a] -= alloc
                 Ms2, w2 = lottery_inputs(t)
-                broken = float(np.tensordot(w2, Ms2[:, cw, a], axes=1)) < 0
+                broken = pure_value(Ms2, w2, r, cw) < 0
                 t.wins[:, cw, a] += alloc
                 if broken:
                     return n
     return None
+
+
+def lottery_one_opponent(table: VoteTable, rho, max_n: int) -> DropResult:
+    """Top-1 search over drops of votes the top model won against ONE opponent, split across groups.
+
+    Tries every opponent and every way to split n = 1, 2, ..., max_n votes over the language
+    groups, and returns the smallest n that strictly changes the top-1.
+    """
+    t, r = _prep(table, rho)
+    Ms, w0 = lottery_inputs(t)
+    p, _ = rules.solve_lottery(Ms, w0, r)
+    i0 = int(np.argmax(p))
+    K = len(t.groups)
+    res = DropResult(rule=_rule_name(rho), target="top1", method="one-opponent enumeration", found=False,
+                     before=[t.models[i0]])
+    for n in range(1, max_n + 1):
+        for a in range(t.n_models):
+            if a == i0:
+                continue
+            for combo in combinations_with_replacement(range(K), n):
+                alloc = np.bincount(combo, minlength=K)
+                if np.any(alloc > t.wins[:, i0, a]):
+                    continue
+                t.wins[:, i0, a] -= alloc
+                Ms2, w2 = lottery_inputs(t)
+                hit = False
+                if pure_value(Ms2, w2, r, i0) < 0:
+                    p2, _ = rules.solve_lottery(Ms2, w2, r)
+                    if p2[i0] - np.delete(p2, i0).max() < -TOL and strictly_not_top(Ms2, w2, r, i0):
+                        hit = True
+                        res.found, res.n_dropped = True, n
+                        res.after = [t.models[int(np.argmax(p2))]]
+                        res.drops = _drop_records(t, {(g, i0, a, False): int(c) for g, c in enumerate(alloc) if c})
+                t.wins[:, i0, a] += alloc
+                if hit:
+                    return res
+    return res
 
 
 def lottery_greedy_top1(table: VoteTable, rho, max_steps: int = 300, verbose: bool = False) -> DropResult:
@@ -446,11 +483,12 @@ def lottery_single_cell(table: VoteTable, rho, k: int = 5, best: int | None = No
 
     def changed(g, a, b, n):
         t.wins[g, a, b] -= n
-        tie_now = t.wins[g, a, b] == t.wins[g, b, a]
         Ms2, w2 = lottery_inputs(t)
-        out = (not tie_now) and lottery_top_set(Ms2, w2, r, k) != base
-        if out and k == 1:
-            out = strictly_not_top(Ms2, w2, r, next(iter(base)))
+        if k == 1:      # the second LP decides strictness, so exact ties need no special case
+            out = lottery_top_set(Ms2, w2, r, 1) != base and strictly_not_top(Ms2, w2, r, next(iter(base)))
+        else:
+            tie_now = t.wins[g, a, b] == t.wins[g, b, a]
+            out = (not tie_now) and lottery_top_set(Ms2, w2, r, k) != base
         t.wins[g, a, b] += n
         return out
 
@@ -528,11 +566,14 @@ def lottery_one_vote(table: VoteTable, rho, k: int = 1) -> dict | None:
                 if a == b or t.wins[g, a, b] <= 0:
                     continue
                 t.wins[g, a, b] -= 1
-                tie_now = t.wins[g, a, b] == t.wins[g, b, a]
                 Ms2, w2 = lottery_inputs(t)
-                hit = (not tie_now) and lottery_top_set(Ms2, w2, r, k) != base
-                if hit and k == 1:
+                if k == 1:
+                    # Judge strictness with the second LP for EVERY vote. A cheap pre-filter on the
+                    # solver's own answer could miss a change the solver happened not to show.
                     hit = strictly_not_top(Ms2, w2, r, next(iter(base)))
+                else:
+                    tie_now = t.wins[g, a, b] == t.wins[g, b, a]
+                    hit = (not tie_now) and lottery_top_set(Ms2, w2, r, k) != base
                 t.wins[g, a, b] += 1
                 if hit:
                     return dict(group=t.groups[g], winner=t.models[a], loser=t.models[b], tie=False, n=1)

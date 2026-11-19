@@ -1,0 +1,4 @@
+votes_removed,n,bt_top,bt_lead_elo,maximal_lottery
+none,0,gemini-2.5-pro,37.6,gemini-2.5-pro 1.00
+the lottery's worst-case set,10,gemini-2.5-pro,36.8,"chatgpt-4o 0.62, gemini-2.5-pro 0.32, deepseek-r1 0.06"
+BT's worst-case set,195,deepseek-r1,0.1,"chatgpt-4o 0.53, o3 0.29, deepseek-r1 0.18"

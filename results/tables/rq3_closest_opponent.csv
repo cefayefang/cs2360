@@ -1,0 +1,5 @@
+language,gemini_wins,chatgpt_4o_wins,smoothed_margin,share_w0
+English,43,34,0.114,0.705
+Polish,9,6,0.176,0.13
+Russian,3,6,-0.273,0.095
+Chinese,3,3,0,0.069

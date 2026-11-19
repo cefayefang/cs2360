@@ -1,0 +1,6 @@
+rule,2,3,6,10,195,371,1855
+BT,0,0,0,0,0,0,0
+Maximal lottery,0,0,0,0,0,0,0
+Robust lottery rho=0,0,0,0,0,0,0,0
+Robust lottery rho=0.4,0,0,0,0,0,0,0
+Robust lottery rho=1,0,0,0,0,0.003,0.003,0.022
