@@ -1,0 +1,1932 @@
+[
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": true,
+  "k": 1,
+  "n_models": 64,
+  "n_votes": 57477,
+  "top_model": "gpt-4-1106-preview",
+  "runner_up": "gpt-4-0125-preview",
+  "elo_gap_1_2": 0.6603379064490582,
+  "elo_gap_k": 0.6603379064490582,
+  "rule": "BT",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 2,
+  "before": [
+   "gpt-4-1106-preview"
+  ],
+  "after": [
+   "gpt-4-0125-preview"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "vicuna-13b",
+    "loser": "gpt-4-0125-preview",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "stripedhyena-nous-7b",
+    "loser": "gpt-4-0125-preview",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": true,
+  "k": 3,
+  "n_models": 64,
+  "n_votes": 57477,
+  "top_model": "gpt-4-1106-preview",
+  "runner_up": "gpt-4-0125-preview",
+  "elo_gap_1_2": 0.6603379064490582,
+  "elo_gap_k": 18.502903821428617,
+  "rule": "BT",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 29,
+  "before": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314"
+  ],
+  "after": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "mistral-7b-instruct-v0.2"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "starling-lm-7b-alpha",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 5
+   },
+   {
+    "group": "all",
+    "winner": "mixtral-8x7b-instruct-v0.1",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 5
+   },
+   {
+    "group": "all",
+    "winner": "llama-2-70b-chat",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "gpt-3.5-turbo-0125",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "codellama-34b-instruct",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "deepseek-llm-67b-chat",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "gpt-3.5-turbo-0613",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "vicuna-13b",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "openhermes-2.5-mistral-7b",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "wizardlm-70b",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "claude-2.1",
+    "loser": "mistral-7b-instruct-v0.2",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": true,
+  "k": 5,
+  "n_models": 64,
+  "n_votes": 57477,
+  "top_model": "gpt-4-1106-preview",
+  "runner_up": "gpt-4-0125-preview",
+  "elo_gap_1_2": 0.6603379064490582,
+  "elo_gap_k": 2.4237466121185207,
+  "rule": "BT",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 3,
+  "before": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat"
+  ],
+  "after": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "mistral-medium"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "qwen1.5-72b-chat",
+    "loser": "gpt-4-1106-preview",
+    "tie": false,
+    "n": 3
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": true,
+  "k": 10,
+  "n_models": 64,
+  "n_votes": 57477,
+  "top_model": "gpt-4-1106-preview",
+  "runner_up": "gpt-4-0125-preview",
+  "elo_gap_1_2": 0.6603379064490582,
+  "elo_gap_k": 0.14371365417764537,
+  "rule": "BT",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 1,
+  "before": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "gemini-pro"
+  ],
+  "after": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "mixtral-8x7b-instruct-v0.1"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gemini-pro",
+    "loser": "mixtral-8x7b-instruct-v0.1",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": true,
+  "k": 20,
+  "n_models": 64,
+  "n_votes": 57477,
+  "top_model": "gpt-4-1106-preview",
+  "runner_up": "gpt-4-0125-preview",
+  "elo_gap_1_2": 0.6603379064490582,
+  "elo_gap_k": 1.230457161967479,
+  "rule": "BT",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 1,
+  "before": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "gemini-pro",
+   "mixtral-8x7b-instruct-v0.1",
+   "yi-34b-chat",
+   "claude-2.1",
+   "gpt-3.5-turbo-0613",
+   "gpt-3.5-turbo-0125",
+   "starling-lm-7b-alpha",
+   "claude-instant-1",
+   "wizardlm-70b",
+   "llama-2-70b-chat",
+   "gpt-3.5-turbo-0314"
+  ],
+  "after": [
+   "gpt-4-1106-preview",
+   "gpt-4-0125-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "gemini-pro",
+   "mixtral-8x7b-instruct-v0.1",
+   "yi-34b-chat",
+   "claude-2.1",
+   "gpt-3.5-turbo-0613",
+   "gpt-3.5-turbo-0125",
+   "starling-lm-7b-alpha",
+   "claude-instant-1",
+   "wizardlm-70b",
+   "llama-2-70b-chat",
+   "nous-hermes-2-mixtral-8x7b-dpo"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "vicuna-13b",
+    "loser": "nous-hermes-2-mixtral-8x7b-dpo",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": false,
+  "k": 1,
+  "n_models": 64,
+  "n_votes": 39716,
+  "top_model": "gpt-4-0125-preview",
+  "runner_up": "gpt-4-1106-preview",
+  "elo_gap_1_2": 5.864177626410992,
+  "elo_gap_k": 5.864177626410992,
+  "rule": "BT (no ties)",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 9,
+  "before": [
+   "gpt-4-0125-preview"
+  ],
+  "after": [
+   "gpt-4-1106-preview"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gpt-4-0125-preview",
+    "loser": "gpt-4-1106-preview",
+    "tie": false,
+    "n": 9
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": false,
+  "k": 3,
+  "n_models": 64,
+  "n_votes": 39716,
+  "top_model": "gpt-4-0125-preview",
+  "runner_up": "gpt-4-1106-preview",
+  "elo_gap_1_2": 5.864177626410992,
+  "elo_gap_k": 27.240575605007734,
+  "rule": "BT (no ties)",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 24,
+  "before": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314"
+  ],
+  "after": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "qwen1.5-72b-chat"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "qwen1.5-4b-chat",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "gpt-3.5-turbo-1106",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "qwen1.5-7b-chat",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "vicuna-13b",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "pplx-7b-online",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "llama-2-7b-chat",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "mistral-7b-instruct",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "stripedhyena-nous-7b",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "codellama-34b-instruct",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "llama-2-13b-chat",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "tulu-2-dpo-70b",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   },
+   {
+    "group": "all",
+    "winner": "vicuna-33b",
+    "loser": "qwen1.5-72b-chat",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": false,
+  "k": 5,
+  "n_models": 64,
+  "n_votes": 39716,
+  "top_model": "gpt-4-0125-preview",
+  "runner_up": "gpt-4-1106-preview",
+  "elo_gap_1_2": 5.864177626410992,
+  "elo_gap_k": 6.35837421532915,
+  "rule": "BT (no ties)",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 5,
+  "before": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat"
+  ],
+  "after": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "mistral-medium"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "qwen1.5-72b-chat",
+    "loser": "gpt-4-1106-preview",
+    "tie": false,
+    "n": 5
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": false,
+  "k": 10,
+  "n_models": 64,
+  "n_votes": 39716,
+  "top_model": "gpt-4-0125-preview",
+  "runner_up": "gpt-4-1106-preview",
+  "elo_gap_1_2": 5.864177626410992,
+  "elo_gap_k": 1.9247023893110509,
+  "rule": "BT (no ties)",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 3,
+  "before": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "yi-34b-chat"
+  ],
+  "after": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "gemini-pro"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "yi-34b-chat",
+    "loser": "gemini-pro",
+    "tie": false,
+    "n": 3
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "55k (Huang et al.)",
+  "use_ties": false,
+  "k": 20,
+  "n_models": 64,
+  "n_votes": 39716,
+  "top_model": "gpt-4-0125-preview",
+  "runner_up": "gpt-4-1106-preview",
+  "elo_gap_1_2": 5.864177626410992,
+  "elo_gap_k": 2.7630682563874416,
+  "rule": "BT (no ties)",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 2,
+  "before": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "yi-34b-chat",
+   "gemini-pro",
+   "mixtral-8x7b-instruct-v0.1",
+   "claude-2.1",
+   "gpt-3.5-turbo-0613",
+   "starling-lm-7b-alpha",
+   "llama-2-70b-chat",
+   "wizardlm-70b",
+   "claude-instant-1",
+   "gpt-3.5-turbo-0125",
+   "nous-hermes-2-mixtral-8x7b-dpo"
+  ],
+  "after": [
+   "gpt-4-0125-preview",
+   "gpt-4-1106-preview",
+   "gpt-4-0314",
+   "gpt-4-0613",
+   "qwen1.5-72b-chat",
+   "mistral-medium",
+   "claude-1",
+   "claude-2.0",
+   "gemini-pro-dev-api",
+   "yi-34b-chat",
+   "gemini-pro",
+   "mixtral-8x7b-instruct-v0.1",
+   "claude-2.1",
+   "gpt-3.5-turbo-0613",
+   "starling-lm-7b-alpha",
+   "llama-2-70b-chat",
+   "wizardlm-70b",
+   "claude-instant-1",
+   "gpt-3.5-turbo-0125",
+   "vicuna-33b"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "nous-hermes-2-mixtral-8x7b-dpo",
+    "loser": "gpt-4-1106-preview",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": true,
+  "k": 1,
+  "n_models": 53,
+  "n_votes": 135634,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 26.191708196757872,
+  "elo_gap_k": 26.191708196757872,
+  "rule": "BT",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 62,
+  "before": [
+   "gemini-2.5-pro"
+  ],
+  "after": [
+   "gemini-2.5-pro-preview-03-25"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 14
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 11
+   },
+   {
+    "group": "all",
+    "winner": "llama-3.3-70b-instruct",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 10
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 8
+   },
+   {
+    "group": "all",
+    "winner": "o3-mini",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 8
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "qwen3-30b-a3b",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4.1-mini-2025-04-14",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": true,
+  "k": 3,
+  "n_models": 53,
+  "n_votes": 135634,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 26.191708196757872,
+  "elo_gap_k": 13.954245607868643,
+  "rule": "BT",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 50,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "gemini-2.0-flash-thinking-exp-01-21"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gemini-2.0-flash-001",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 14
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 9
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 7
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "o3-mini",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "qwq-32b",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-2024-11-20",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": true,
+  "k": 5,
+  "n_models": 53,
+  "n_votes": 135634,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 26.191708196757872,
+  "elo_gap_k": 3.340971213200419,
+  "rule": "BT",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 20,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "gemini-2.5-pro-preview-05-06"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.5-pro-preview-05-06",
+    "tie": false,
+    "n": 14
+   },
+   {
+    "group": "all",
+    "winner": "magistral-medium-2506",
+    "loser": "gemini-2.5-pro-preview-05-06",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "llama-3.3-70b-instruct",
+    "loser": "gemini-2.5-pro-preview-05-06",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": true,
+  "k": 10,
+  "n_models": 53,
+  "n_votes": 135634,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 26.191708196757872,
+  "elo_gap_k": 20.014979952072053,
+  "rule": "BT",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 28,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.0-flash-thinking-exp-01-21"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 9
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 7
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "o3-mini",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": true,
+  "k": 20,
+  "n_models": 53,
+  "n_votes": 135634,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 26.191708196757872,
+  "elo_gap_k": 0.7851524162384749,
+  "rule": "BT",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 1,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "gemini-2.5-flash-preview-04-17",
+   "kimi-k2-0711-preview",
+   "hunyuan-turbos-20250416",
+   "deepseek-v3-0324",
+   "gpt-4.1-2025-04-14",
+   "qwen3-235b-a22b",
+   "qwen-max-2025-01-25",
+   "o4-mini-2025-04-16",
+   "gemini-2.0-flash-thinking-exp-01-21"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "gemini-2.5-flash-preview-04-17",
+   "kimi-k2-0711-preview",
+   "hunyuan-turbos-20250416",
+   "deepseek-v3-0324",
+   "gpt-4.1-2025-04-14",
+   "qwen3-235b-a22b",
+   "qwen-max-2025-01-25",
+   "o4-mini-2025-04-16",
+   "mistral-medium-2505"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gemini-2.0-flash-thinking-exp-01-21",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": false,
+  "k": 1,
+  "n_models": 53,
+  "n_votes": 98348,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 32.180149048244175,
+  "elo_gap_k": 32.180149048244175,
+  "rule": "BT (no ties)",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 46,
+  "before": [
+   "gemini-2.5-pro"
+  ],
+  "after": [
+   "gemini-2.5-pro-preview-03-25"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 11
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 11
+   },
+   {
+    "group": "all",
+    "winner": "llama-3.3-70b-instruct",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 10
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 8
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 4
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.5-pro-preview-03-25",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": false,
+  "k": 3,
+  "n_models": 53,
+  "n_votes": 98348,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 32.180149048244175,
+  "elo_gap_k": 20.795625875015503,
+  "rule": "BT (no ties)",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 41,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "gemini-2.0-flash-thinking-exp-01-21"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 9
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 7
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "o3-mini",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "gemini-2.0-flash-001",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 6
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   },
+   {
+    "group": "all",
+    "winner": "qwq-32b",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": false,
+  "k": 5,
+  "n_models": 53,
+  "n_votes": 98348,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 32.180149048244175,
+  "elo_gap_k": 3.8859216029372874,
+  "rule": "BT (no ties)",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 15,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "o3-2025-04-16"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-pro-preview-05-06"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.5-pro-preview-05-06",
+    "tie": false,
+    "n": 11
+   },
+   {
+    "group": "all",
+    "winner": "magistral-medium-2506",
+    "loser": "gemini-2.5-pro-preview-05-06",
+    "tie": false,
+    "n": 4
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": false,
+  "k": 10,
+  "n_models": 53,
+  "n_votes": 98348,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 32.180149048244175,
+  "elo_gap_k": 27.747927058191863,
+  "rule": "BT (no ties)",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 24,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "o3-2025-04-16",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "o3-2025-04-16",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.0-flash-thinking-exp-01-21"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 9
+   },
+   {
+    "group": "all",
+    "winner": "gpt-4o-mini-2024-07-18",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 7
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 3
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "gemini-2.0-flash-thinking-exp-01-21",
+    "tie": false,
+    "n": 2
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (all votes)",
+  "use_ties": false,
+  "k": 20,
+  "n_models": 53,
+  "n_votes": 98348,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "gemini-2.5-pro-preview-03-25",
+  "elo_gap_1_2": 32.180149048244175,
+  "elo_gap_k": 0.03679065999403974,
+  "rule": "BT (no ties)",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 1,
+  "before": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "o3-2025-04-16",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "gemini-2.5-flash-preview-04-17",
+   "hunyuan-turbos-20250416",
+   "kimi-k2-0711-preview",
+   "deepseek-v3-0324",
+   "gpt-4.1-2025-04-14",
+   "qwen3-235b-a22b",
+   "qwen-max-2025-01-25",
+   "gemini-2.0-flash-thinking-exp-01-21",
+   "o4-mini-2025-04-16"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "gemini-2.5-pro-preview-03-25",
+   "grok-4-0709",
+   "chatgpt-4o-latest-20250326",
+   "o3-2025-04-16",
+   "gemini-2.5-pro-preview-05-06",
+   "deepseek-r1-0528",
+   "grok-3-preview-02-24",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "gemini-2.5-flash-preview-04-17",
+   "hunyuan-turbos-20250416",
+   "kimi-k2-0711-preview",
+   "deepseek-v3-0324",
+   "gpt-4.1-2025-04-14",
+   "qwen3-235b-a22b",
+   "qwen-max-2025-01-25",
+   "gemini-2.0-flash-thinking-exp-01-21",
+   "mistral-medium-2505"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "o4-mini-2025-04-16",
+    "loser": "mistral-medium-2505",
+    "tie": false,
+    "n": 1
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": true,
+  "k": 1,
+  "n_models": 23,
+  "n_votes": 37109,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "o3-2025-04-16",
+  "elo_gap_1_2": 37.623500842857084,
+  "elo_gap_k": 37.623500842857084,
+  "rule": "BT",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 195,
+  "before": [
+   "gemini-2.5-pro"
+  ],
+  "after": [
+   "deepseek-r1-0528"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gemini-2.5-pro",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 61
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219-thinking-32k",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 36
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 25
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 19
+   },
+   {
+    "group": "all",
+    "winner": "claude-sonnet-4-20250514",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 19
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 18
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 17
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": true,
+  "k": 3,
+  "n_models": 23,
+  "n_votes": 37109,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "o3-2025-04-16",
+  "elo_gap_1_2": 37.623500842857084,
+  "elo_gap_k": 4.062474699358063,
+  "rule": "BT",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 18,
+  "before": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "deepseek-r1-0528",
+    "loser": "chatgpt-4o-latest-20250326",
+    "tie": false,
+    "n": 18
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": true,
+  "k": 5,
+  "n_models": 23,
+  "n_votes": 37109,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "o3-2025-04-16",
+  "elo_gap_1_2": 37.623500842857084,
+  "elo_gap_k": 5.340676267239132,
+  "rule": "BT",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 26,
+  "before": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-flash"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-03-26-experimental",
+    "loser": "gemini-2.5-flash",
+    "tie": false,
+    "n": 26
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": true,
+  "k": 10,
+  "n_models": 23,
+  "n_votes": 37109,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "o3-2025-04-16",
+  "elo_gap_1_2": 37.623500842857084,
+  "elo_gap_k": 14.36038414468635,
+  "rule": "BT",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 74,
+  "before": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "gemma-3-27b-it"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "o4-mini-2025-04-16",
+    "loser": "gemma-3-27b-it",
+    "tie": false,
+    "n": 49
+   },
+   {
+    "group": "all",
+    "winner": "o4-mini-2025-04-16",
+    "loser": "gemini-2.5-pro",
+    "tie": false,
+    "n": 25
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": true,
+  "k": 20,
+  "n_models": 23,
+  "n_votes": 37109,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "o3-2025-04-16",
+  "elo_gap_1_2": 37.623500842857084,
+  "elo_gap_k": 3.059739175136201,
+  "rule": "BT",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 14,
+  "before": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16",
+   "gemma-3-27b-it",
+   "claude-opus-4-20250514",
+   "claude-opus-4-20250514-thinking-16k",
+   "gemini-2.0-flash-001",
+   "gpt-4.1-mini-2025-04-14",
+   "claude-sonnet-4-20250514-thinking-32k",
+   "qwen3-30b-a3b",
+   "claude-sonnet-4-20250514",
+   "llama-4-maverick-17b-128e-instruct",
+   "claude-3-5-sonnet-20241022"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "o3-2025-04-16",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16",
+   "gemma-3-27b-it",
+   "claude-opus-4-20250514",
+   "claude-opus-4-20250514-thinking-16k",
+   "gemini-2.0-flash-001",
+   "gpt-4.1-mini-2025-04-14",
+   "claude-sonnet-4-20250514-thinking-32k",
+   "qwen3-30b-a3b",
+   "claude-sonnet-4-20250514",
+   "llama-4-maverick-17b-128e-instruct",
+   "claude-3-7-sonnet-20250219"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "claude-3-7-sonnet-20250219",
+    "tie": false,
+    "n": 14
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": false,
+  "k": 1,
+  "n_models": 23,
+  "n_votes": 27039,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "deepseek-r1-0528",
+  "elo_gap_1_2": 54.18075879042681,
+  "elo_gap_k": 54.18075879042681,
+  "rule": "BT (no ties)",
+  "target": "top1",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 182,
+  "before": [
+   "gemini-2.5-pro"
+  ],
+  "after": [
+   "deepseek-r1-0528"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "gemini-2.5-pro",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 61
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219-thinking-32k",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 36
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-7-sonnet-20250219",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 25
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 19
+   },
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-17b-128e-instruct",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 18
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 17
+   },
+   {
+    "group": "all",
+    "winner": "qwen3-30b-a3b",
+    "loser": "deepseek-r1-0528",
+    "tie": false,
+    "n": 6
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": false,
+  "k": 3,
+  "n_models": 23,
+  "n_votes": 27039,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "deepseek-r1-0528",
+  "elo_gap_1_2": 54.18075879042681,
+  "elo_gap_k": 2.108248126844501,
+  "rule": "BT (no ties)",
+  "target": "top3",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 8,
+  "before": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "chatgpt-4o-latest-20250326"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "o3-2025-04-16",
+    "loser": "chatgpt-4o-latest-20250326",
+    "tie": false,
+    "n": 8
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": false,
+  "k": 5,
+  "n_models": 23,
+  "n_votes": 27039,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "deepseek-r1-0528",
+  "elo_gap_1_2": 54.18075879042681,
+  "elo_gap_k": 4.943774426041273,
+  "rule": "BT (no ties)",
+  "target": "top5",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 17,
+  "before": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "gemini-2.5-flash"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "llama-4-maverick-03-26-experimental",
+    "loser": "gemini-2.5-flash",
+    "tie": false,
+    "n": 17
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": false,
+  "k": 10,
+  "n_models": 23,
+  "n_votes": 27039,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "deepseek-r1-0528",
+  "elo_gap_1_2": 54.18075879042681,
+  "elo_gap_k": 17.035886642172613,
+  "rule": "BT (no ties)",
+  "target": "top10",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 59,
+  "before": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "claude-opus-4-20250514-thinking-16k"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "o4-mini-2025-04-16",
+    "loser": "claude-opus-4-20250514-thinking-16k",
+    "tie": false,
+    "n": 41
+   },
+   {
+    "group": "all",
+    "winner": "claude-3-5-haiku-20241022",
+    "loser": "claude-opus-4-20250514-thinking-16k",
+    "tie": false,
+    "n": 18
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ },
+ {
+  "dataset": "140k (main subset)",
+  "use_ties": false,
+  "k": 20,
+  "n_models": 23,
+  "n_votes": 27039,
+  "top_model": "gemini-2.5-pro",
+  "runner_up": "deepseek-r1-0528",
+  "elo_gap_1_2": 54.18075879042681,
+  "elo_gap_k": 1.3988529616730148,
+  "rule": "BT (no ties)",
+  "target": "top20",
+  "method": "AMIP + refit",
+  "found": true,
+  "n_dropped": 5,
+  "before": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16",
+   "claude-opus-4-20250514",
+   "gemma-3-27b-it",
+   "claude-opus-4-20250514-thinking-16k",
+   "gemini-2.0-flash-001",
+   "claude-sonnet-4-20250514-thinking-32k",
+   "gpt-4.1-mini-2025-04-14",
+   "qwen3-30b-a3b",
+   "claude-sonnet-4-20250514",
+   "llama-4-maverick-17b-128e-instruct",
+   "claude-3-5-sonnet-20241022"
+  ],
+  "after": [
+   "gemini-2.5-pro",
+   "deepseek-r1-0528",
+   "o3-2025-04-16",
+   "chatgpt-4o-latest-20250326",
+   "llama-4-maverick-03-26-experimental",
+   "gemini-2.5-flash",
+   "qwen3-235b-a22b-no-thinking",
+   "deepseek-v3-0324",
+   "mistral-medium-2505",
+   "o4-mini-2025-04-16",
+   "claude-opus-4-20250514",
+   "gemma-3-27b-it",
+   "claude-opus-4-20250514-thinking-16k",
+   "gemini-2.0-flash-001",
+   "claude-sonnet-4-20250514-thinking-32k",
+   "gpt-4.1-mini-2025-04-14",
+   "qwen3-30b-a3b",
+   "claude-sonnet-4-20250514",
+   "llama-4-maverick-17b-128e-instruct",
+   "claude-3-7-sonnet-20250219"
+  ],
+  "drops": [
+   {
+    "group": "all",
+    "winner": "claude-3-5-sonnet-20241022",
+    "loser": "claude-3-7-sonnet-20250219",
+    "tie": false,
+    "n": 5
+   }
+  ],
+  "lower_bound": null,
+  "note": ""
+ }
+]

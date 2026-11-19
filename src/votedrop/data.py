@@ -66,6 +66,30 @@ def download_votes(path: Path = VOTES_PATH, force: bool = False) -> Path:
     return path
 
 
+VOTES_55K_PATH = DATA_DIR / "votes_55k.parquet"
+VOTES_55K_URL = "https://huggingface.co/datasets/lmarena-ai/arena-human-preference-55k/resolve/main/train.csv"
+
+
+def download_votes_55k(path: Path = VOTES_55K_PATH, force: bool = False) -> Path:
+    """The 55k release Huang et al. (2026) analyse (57,477 votes). Keeps only the vote columns."""
+    import duckdb
+
+    path = Path(path)
+    if path.exists() and not force:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute(
+        "COPY (SELECT id, model_a, model_b, "
+        "CASE WHEN winner_model_a = 1 THEN 'model_a' WHEN winner_model_b = 1 THEN 'model_b' ELSE 'tie' END AS winner "
+        f"FROM read_csv('{VOTES_55K_URL}', header=true, quote='\"', escape='\"', max_line_size=20000000)) "
+        f"TO '{path}' (FORMAT PARQUET)"
+    )
+    con.close()
+    return path
+
+
 def load_votes(path: Path = VOTES_PATH) -> pd.DataFrame:
     """All votes, one row per vote, with a boolean `is_tie` column."""
     df = pd.read_parquet(path)

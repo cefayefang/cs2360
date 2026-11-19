@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.optimize import linprog
+from scipy.special import expit
 
 from .data import VoteTable
 
@@ -74,53 +75,83 @@ def maximal_lottery(M: np.ndarray) -> tuple[np.ndarray, float]:
     return _clean(res.x[:m]), float(res.x[-1])
 
 
+def robust_lp(M_stack: np.ndarray, w0: np.ndarray, rho: float):
+    """LP of Khalaf et al., Theorem 17, as matrices for scipy.linprog.
+
+    Variables, in order: p (m), t (1), mu (m), lam (m), gamma (m*K).  Maximise t.
+    Returns (c, A_ub, b_ub, A_eq, b_eq, bounds, index_of_t).
+    """
+    K, m, _ = M_stack.shape
+    n_var = 3 * m + 1 + m * K
+    it, imu, ilam, igam = m, m + 1, 2 * m + 1, 3 * m + 1
+    n_rows = m + 3 * m * K
+    A = np.zeros((n_rows, n_var))
+    a_idx = np.arange(m)
+    # t - mu_a + 2 rho lam_a - sum_k w0_k gamma_ak <= 0
+    A[a_idx, it] = 1.0
+    A[a_idx, imu + a_idx] = -1.0
+    A[a_idx, ilam + a_idx] = 2.0 * rho
+    for k in range(K):
+        A[a_idx, igam + a_idx * K + k] = -w0[k]
+    r = m
+    for k in range(K):
+        g = igam + a_idx * K + k
+        # mu_a + gamma_ak - p^T M^(k)[:, a] <= 0
+        A[r + a_idx, imu + a_idx] = 1.0
+        A[r + a_idx, g] = 1.0
+        A[r:r + m, 0:m] = -M_stack[k].T
+        r += m
+        # gamma_ak - lam_a <= 0
+        A[r + a_idx, g] = 1.0
+        A[r + a_idx, ilam + a_idx] = -1.0
+        r += m
+        # -gamma_ak - lam_a <= 0
+        A[r + a_idx, g] = -1.0
+        A[r + a_idx, ilam + a_idx] = -1.0
+        r += m
+    c = np.zeros(n_var)
+    c[it] = -1.0
+    A_eq = np.zeros((1, n_var))
+    A_eq[0, 0:m] = 1.0
+    bounds = ([(0, None)] * m + [(None, None)] + [(None, None)] * m
+              + [(0, None)] * m + [(None, None)] * (m * K))
+    return c, A, np.zeros(n_rows), A_eq, np.array([1.0]), bounds, it
+
+
 def robust_lottery(M_stack: np.ndarray, w0: np.ndarray, rho: float) -> tuple[np.ndarray, float]:
     """Distributionally robust lottery (Khalaf et al., Theorem 17).
 
     max_p  min_{w : TV(w, w0) <= rho}  min_j  sum_k w_k (p^T M^(k))_j
-
-    Variables, in order: p (m), t (1), mu (m), lam (m), gamma (m*K).
     """
-    K, m, _ = M_stack.shape
-    n_var = m + 1 + m + m + m * K
-    ip, it, imu, ilam, igam = 0, m, m + 1, 2 * m + 1, 3 * m + 1
-
-    def gam(a: int, k: int) -> int:
-        return igam + a * K + k
-
-    rows, rhs = [], []
-    for a in range(m):
-        # t - mu_a + 2 rho lam_a - sum_k w0_k gamma_ak <= 0
-        r = np.zeros(n_var)
-        r[it] = 1.0
-        r[imu + a] = -1.0
-        r[ilam + a] = 2.0 * rho
-        for k in range(K):
-            r[gam(a, k)] = -w0[k]
-        rows.append(r); rhs.append(0.0)
-        for k in range(K):
-            # mu_a + gamma_ak - p^T M^(k)[:, a] <= 0
-            r = np.zeros(n_var)
-            r[imu + a] = 1.0
-            r[gam(a, k)] = 1.0
-            r[ip:ip + m] = -M_stack[k][:, a]
-            rows.append(r); rhs.append(0.0)
-            # gamma_ak - lam_a <= 0   and   -gamma_ak - lam_a <= 0
-            r = np.zeros(n_var); r[gam(a, k)] = 1.0; r[ilam + a] = -1.0
-            rows.append(r); rhs.append(0.0)
-            r = np.zeros(n_var); r[gam(a, k)] = -1.0; r[ilam + a] = -1.0
-            rows.append(r); rhs.append(0.0)
-    c = np.zeros(n_var)
-    c[it] = -1.0
-    A_eq = np.zeros((1, n_var))
-    A_eq[0, ip:ip + m] = 1.0
-    bounds = ([(0, None)] * m + [(None, None)] + [(None, None)] * m
-              + [(0, None)] * m + [(None, None)] * (m * K))
-    res = linprog(c, A_ub=np.array(rows), b_ub=np.array(rhs), A_eq=A_eq, b_eq=[1.0],
-                  bounds=bounds, method="highs")
+    m = M_stack.shape[1]
+    c, A, b, A_eq, b_eq, bounds, it = robust_lp(M_stack, w0, rho)
+    res = linprog(c, A_ub=A, b_ub=b, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
     if not res.success:
         raise RuntimeError(f"robust lottery LP failed: {res.message}")
-    return _clean(res.x[ip:ip + m]), float(res.x[it])
+    return _clean(res.x[:m]), float(res.x[it])
+
+
+def worst_case_lottery(M_stack: np.ndarray) -> tuple[np.ndarray, float]:
+    """rho = 1: every mixture is allowed, so maximise  min_{k, j} (p^T M^(k))_j  directly."""
+    K, m, _ = M_stack.shape
+    A = np.vstack([np.hstack([-M_stack[k].T, np.ones((m, 1))]) for k in range(K)])
+    c = np.zeros(m + 1)
+    c[-1] = -1.0
+    A_eq = np.hstack([np.ones((1, m)), np.zeros((1, 1))])
+    res = linprog(c, A_ub=A, b_ub=np.zeros(K * m), A_eq=A_eq, b_eq=[1.0],
+                  bounds=[(0, None)] * m + [(None, None)], method="highs")
+    if not res.success:
+        raise RuntimeError(f"worst-case lottery LP failed: {res.message}")
+    return _clean(res.x[:m]), float(res.x[-1])
+
+
+def solve_lottery(M_stack: np.ndarray, w0: np.ndarray, rho: float) -> tuple[np.ndarray, float]:
+    """Robust lottery with fast paths: rho = 0 (or one group) and rho = 1 reduce to small LPs."""
+    if M_stack.shape[0] == 1 or rho <= 0:
+        return maximal_lottery(np.tensordot(w0, M_stack, axes=1))
+    if rho >= 1:
+        return worst_case_lottery(M_stack)
+    return robust_lottery(M_stack, w0, rho)
 
 
 def lottery(table: VoteTable, rho: float | None = None, eta: float = ETA) -> np.ndarray:
@@ -186,17 +217,17 @@ def bt_weights(table: VoteTable, use_ties: bool = True) -> np.ndarray:
     return 2.0 * wins + table.ties.sum(0).astype(float)
 
 
-def fit_bt(W: np.ndarray, max_iter: int = 200, tol: float = 1e-10) -> np.ndarray:
+def fit_bt(W: np.ndarray, theta0: np.ndarray | None = None, max_iter: int = 200, tol: float = 1e-10) -> np.ndarray:
     """Maximum-likelihood BT scores from an effective win matrix W (W_ij = weight of i beating j).
 
     Newton's method on  sum_ij W_ij log sigmoid(theta_i - theta_j),  with the mean score fixed at 0.
     """
     m = W.shape[0]
     N = W + W.T
-    theta = np.zeros(m)
+    theta = np.zeros(m) if theta0 is None else theta0.astype(float).copy()
     for _ in range(max_iter):
         d = theta[:, None] - theta[None, :]
-        s = 1.0 / (1.0 + np.exp(-d))
+        s = expit(d)
         grad = (W - N * s).sum(1)
         h = N * s * (1.0 - s)
         H = np.diag(h.sum(1)) - h           # negative Hessian (a graph Laplacian, singular along 1)
