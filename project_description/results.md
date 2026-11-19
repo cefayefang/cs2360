@@ -4,6 +4,8 @@ CS 2360r · Team 5 (Faye Fang, Evonne Chen) · run on Nov 19, 2026
 
 On the same 37,109 Arena votes, Bradley–Terry needs 195 dropped votes to change the top model, the maximal lottery needs 10, and the robust lottery needs 6 at ρ = 0 and 2 at ρ = 1. The rules proposed as more principled or more robust than BT are far easier to flip by dropping votes.
 
+The takeaway is a trade-off, not that lotteries are bad. Protecting small groups means giving their votes more weight, and small groups have few votes, so a few votes can decide the top model. The papers that propose these rules do not report this cost.
+
 Every number below comes from votes that were actually removed and the rule recomputed. The plan is in `proposal_v2.md`; a Chinese explanation is in `项目理解文档.md`.
 
 ## 1. Main result
