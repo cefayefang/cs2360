@@ -1,0 +1,9 @@
+model,bt_with_ties,bt_no_ties
+gemini-2.5-pro,1110.2,1151.2
+o3-2025-04-16,1072.6,1095.8
+deepseek-r1-0528,1072.4,1097.1
+chatgpt-4o-latest-20250326,1068.3,1093.7
+llama-4-maverick-03-26-experimental,1057.6,1077.1
+gemini-2.5-flash,1052.2,1072.1
+qwen3-235b-a22b-no-thinking,1033.8,1047.5
+deepseek-v3-0324,1025,1036.1
