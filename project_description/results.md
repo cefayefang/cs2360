@@ -120,14 +120,14 @@ Table: `results/tables/secondary_full_lottery.csv`.
 | Lottery top-5 | upper bound; exact where it is 1 or 2 | Single-cell scan, plus the single-vote check |
 | BT top-1 = 195, top-5 = 26 | upper bound | No certified lower bound exists for BT |
 
-Evidence that the BT number is not far off: AMIP and a greedy search with exact refits return the same 195; no set of one or two votes changes the BT top-1 (all 288,420 sets were tried); and the largest single-vote effect is 0.5% of the lead.
+Evidence that the BT number is not far off: AMIP and a greedy search with exact refits return the same 195; no set of one or two votes changes the BT top-1 (all 288,420 sets were tried); and the largest single-vote effect is 0.5% of the lead. In 500 bootstrap resamples the BT count never falls below 80 (section 12).
 
 All top-1 changes for lotteries are strict: after the drops, some other model has more probability than the old top model in every optimal lottery, not only in the one the solver returns.
 
 ## 9. Limitations
 
 - **BT has no lower bound.** The claim that BT is sturdier than the lotteries rests on the BT evidence above, not on a proof.
-- **One dataset, one grouping.** All results use one Arena release and prompt language as the only group label.
+- **One dataset, one grouping.** All results use one Arena release and prompt language as the only group label. The bootstrap in section 12 covers sampling noise within this release, not differences between releases.
 - **Top-1 of a mixed lottery.** We define it as the model with the highest probability. At ρ = 1 Gemini holds 57% before the drops, so "top-1" is a weaker statement there than under BT.
 - **Top-5 of a lottery** uses iterative lotteries and can contain more than five models. Its search tries one cell at a time.
 - **Laplace smoothing and margins** follow Khalaf et al.'s released code. We did not test other choices.
@@ -142,6 +142,101 @@ All top-1 changes for lotteries are strict: after the drops, some other model ha
 | Why | `rq3_mechanism.png` | The dropped votes are Russian and Chinese; one such vote has 15 times the leverage at ρ = 1 |
 | It is not noise | `random_baseline.png` | 1,855 random votes almost never do what 2 chosen votes do |
 | Replication | `rq1_bt.png` | Our code reproduces Huang et al.; BT needs 62 votes on the 2025 data |
+| It is not this sample | `bootstrap.png` | In 500 resamples of the votes, every lottery needs fewer votes than BT; BT keeps the same top model in all of them, the maximal lottery in 71% |
+| It follows from the rules | Section 11, Proposition 2 table | One Chinese vote weighs 14.5 times more at ρ = 1 than at ρ = 0 |
 | Data | `diagnostic.png` | Pair coverage, Gemini's closest opponents, lottery weights across ρ |
 
 Every figure is saved as PDF and 300-dpi PNG in `results/figures/`.
+
+## 11. Why the lotteries are easier to flip: three propositions
+
+The results in sections 3 to 5 follow from three short statements. Each is checked numerically in `tests/test_propositions.py`.
+
+**Notation.** In language group g, w^g_ij is the number of votes where model i beat model j, n^g_ij = w^g_ij + w^g_ji, and the margin is M^g_ij = (w^g_ij − w^g_ji) / (n^g_ij + 2η). Group g holds a share s_g of all votes. Without the superscript the counts are pooled over groups, and d_ij = w_ij − w_ji is the pooled lead of i over j.
+
+The robust lottery at radius ρ scores a model c played alone by
+
+v_c(ρ) = min over w in W(ρ) and over opponents a of Σ_g w_g · M^g_ca,
+
+where W(ρ) is the set of group weights within total-variation distance ρ of the shares s. If v_c(ρ) > 0, c is a strict robust Condorcet winner and the lottery puts 100% on c (Khalaf et al., Theorem 8).
+
+### Proposition 1: the maximal lottery's drop count is at least the smallest lead plus one
+
+*Statement.* Let c be the Condorcet winner of the pooled votes and d* = min over a of d_ca its smallest lead. Then no set of d* or fewer dropped votes changes the top-1 of the maximal lottery.
+
+*Proof.* Dropping one vote lowers each lead d_ca by at most 1. After at most d* drops every d_ca is still 0 or more, so every margin M_ca is 0 or more. Putting 100% on c then guarantees a payoff of at least 0, which is the value of the game, so it is still an optimal lottery. The top-1 has not strictly changed. ∎
+
+*What it says.*
+- The bound depends on one model pair. The other 36,953 votes cannot help Gemini once ChatGPT-4o is ahead in their 107 decided votes.
+- Tie votes play no role.
+- The bound need not be tight: after d* + 1 drops c is no longer the Condorcet winner, but it can still have the highest probability in a mixed lottery. On our data it is tight: d* = 9 and the count is 10.
+
+### Proposition 2: the leverage of one vote
+
+*Statement.* Dropping one vote that c won over a in group g lowers M^g_ca by exactly
+
+Δ = 2(l + η) / ((n + 2η)(n + 2η − 1)),
+
+where n = n^g_ca and l = w^g_ac. The weight of group g in v_c(ρ) is at most min(1, s_g + ρ), and it equals this when g is the worst group for c against a. So one vote lowers the term that decides c's status by up to min(1, s_g + ρ) · Δ.
+
+*Proof.* The first part is the difference of (w − l)/(n + 2η) and (w − 1 − l)/(n − 1 + 2η). For the second, the weights in W(ρ) move at most ρ of probability away from s, and the minimising choice moves it onto the group with the lowest margin. ∎
+
+*What it says.*
+- Δ is about 1/n for a balanced pair, so it is large where a pair has few votes.
+- At ρ = 0 the factor is s_g. A pair's votes in group g are about s_g times its pooled votes, so s_g · Δ is close to the pooled effect. One vote counts about the same in every language.
+- At ρ = 1 the factor is 1. Compared with ρ = 0 the effect is 1/s_g times larger: 1.4 times in English, 7.7 in Polish, 10.5 in Russian and 14.5 in Chinese. This is the 15-fold leverage in section 5.
+- The formula leaves out the change of about 1/N in the shares s_g themselves.
+
+| Gemini 2.5 Pro against ChatGPT-4o | Votes (Gemini : ChatGPT-4o) | Δ | Share s_g | Effect at ρ = 0 | Effect at ρ = 1 |
+| --- | --- | --- | --- | --- | --- |
+| English | 43 : 34 | 0.011 | 0.705 | 0.0080 | 0.011 |
+| Polish | 9 : 6 | 0.051 | 0.130 | 0.0067 | 0.051 |
+| Russian | 3 : 6 | 0.127 | 0.095 | 0.0121 | 0.127 |
+| Chinese | 3 : 3 | 0.143 | 0.069 | 0.0099 | 0.143 |
+| Pooled | 58 : 49 | 0.0085 | 1 | 0.0085 | not used |
+
+### Proposition 3: a larger ρ can only make the Condorcet status easier to break
+
+*Statement.* For any vote table, v_c(ρ) does not increase with ρ. So any set of drops that ends c's strict robust Condorcet status at ρ also ends it at every larger ρ, and the fewest such drops, L(ρ), does not increase with ρ. At ρ = 1, L(1) is the smallest lead of c in any single group against any opponent, plus one.
+
+*Proof.* W(ρ) is contained in W(ρ′) for ρ < ρ′, and a minimum over a larger set is no larger. This holds for the table after any drops, which gives the claim about L. At ρ = 1, W contains the weight that puts everything on one group, so v_c(1) is the smallest single-group margin. ∎
+
+*What it says.* This is the trade-off stated as a fact about the rule. Protecting small groups means taking the minimum over more group weights, and that can only lower the top model's guaranteed margin.
+
+| ρ | 0 | 0.05 | 0.1 | 0.2 | 0.4 | 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| v for Gemini 2.5 Pro | 0.077 | 0.055 | 0.033 | −0.008 | −0.085 | −0.273 |
+| L(ρ): drops to end the Condorcet status | 6 | 3 | 2 | 0 | 0 | 0 |
+
+From ρ = 0.2 on, Gemini is not a robust Condorcet winner even before any drop, because it trails ChatGPT-4o by 3 votes to 6 in Russian. The lottery is then mixed.
+
+*Why the measured counts in section 4 are not monotone.* L(ρ) counts the drops needed to end the Condorcet status. The drop count counts the drops needed until another model has the highest probability. The second can be larger than the first, and Proposition 3 does not order it. At ρ = 0.1, 2 drops end the Condorcet status, while the smallest set we found that changes the top-1 has 7 votes.
+
+**BT has no counterpart.** A BT score depends on all pairs at once, so no single pair bounds the drop count. This is why BT has only an upper bound, and also why it is sturdier: the largest first-order effect of one vote is 0.5% of the lead.
+
+## 12. Bootstrap: the gap is not an accident of this sample
+
+The maximal lottery's count of 10 comes from one pair of models. To see how much such numbers depend on the sample, we resampled the 37,109 votes with replacement and repeated the main experiment on each resample: find each rule's top model, then search for the fewest votes that change it. We drew 500 resamples of single votes and 200 resamples of whole evaluation sessions.
+
+| Rule | Real votes | Median over resamples | Middle 95% | Smallest, largest | Top model is still Gemini 2.5 Pro |
+| --- | --- | --- | --- | --- | --- |
+| BT | 195 | 186 | 114 to 265 | 80, 294 | 100% |
+| Maximal lottery | 10 | 6 | 1 to 20 | 1, 28 | 71% |
+| Robust lottery, ρ = 0 | 6 | 4 | 1 to 18 | 1, 27 | 73% |
+| Robust lottery, ρ = 0.4 | 3 | 2 | 1 to 9 | 1, 25 | 79% |
+| Robust lottery, ρ = 1 | 2 | 1 | 1 to 6 | 1, 14 | 61% |
+
+- **Every lottery needs fewer votes than BT in all 500 resamples.** The largest lottery count in any resample is 28; the smallest BT count is 80.
+- **The gap is large in every resample.** Within a resample, BT needs a median of 28 times as many votes as the maximal lottery (middle 95%: 9 to 187 times; smallest: 5.8 times). For the robust lottery at ρ = 1 the median is 139 times.
+- **The lotteries do not agree on the top model across resamples.** BT ranks Gemini 2.5 Pro first in all 500. The maximal lottery does so in 71%; ChatGPT-4o is first in 14% and DeepSeek R1 in 11%. So the lotteries are sensitive to ordinary sampling noise as well as to chosen drops.
+- **A Condorcet winner exists in only 54% of resamples.** In those, the lower bound of Proposition 1 equals the count found in 62% of cases.
+- **Session-level resampling gives the same picture.** The data has 34,530 sessions for 37,109 votes, so the two schemes differ little: BT median 190, maximal lottery 7, and every lottery below BT in all 200 resamples.
+
+How to read these numbers:
+
+- The ranges are percentiles of the bootstrap distribution. The drop count is an integer that jumps when a pair is near a tie, so we do not call them confidence intervals.
+- The real-data counts sit above the bootstrap medians for the lotteries (10 against 6). A lottery's count follows the closest pair, and resampling adds noise to every pair, which pulls the smallest lead down.
+- Every BT count is still an upper bound, and so are the lottery counts in resamples without a Condorcet winner. The comparison within a resample is between the sets our searches found.
+- Each resample uses the lower bound, the single-cell scan and the one-opponent enumeration. The greedy search is left out; on the real votes it never gave the smallest set.
+
+Figure: `results/figures/bootstrap.png`. Tables: `results/tables/bootstrap_vote.csv`, `bootstrap_session.csv`, `bootstrap_paired_vote.csv`, `bootstrap_paired_session.csv`, `bootstrap_top_model.csv`. Notebook: `notebooks/04_bootstrap.ipynb`.

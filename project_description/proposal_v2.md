@@ -139,6 +139,8 @@ The main deliverable is one table: rule, original top-1, drop count, bound type 
 | Check lotteries against Khalaf et al.'s Figure 4 | Checked vote counts, code and LP; Figure 4 not rerun | Figure 4 shows bootstrap means, not the point estimate |
 | Report support changes for every lottery | Reported only where the top model starts at 100% | Elsewhere the solver's support is not unique at ties |
 | Style-controlled BT (optional) | Not done | Outside the main comparison |
+| No resampling of the data | Bootstrap of the drop counts: 500 vote-level and 200 session-level resamples | The maximal lottery's count comes from one model pair, so we checked that the gap to BT is not an accident of the sample |
+| Empirical results only | Three propositions with proofs (results.md, section 11) | They state the lower bound, the leverage of one vote and the effect of ρ as properties of the rules |
 
 ## References
 

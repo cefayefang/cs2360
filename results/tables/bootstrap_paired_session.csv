@@ -1,0 +1,5 @@
+rule,resamples,lottery_below_bt,ratio_median,ratio_p2_5,ratio_p97_5,ratio_min
+Maximal lottery,200,1,27.625,9.08663043478,203.05,6.33333333333
+"Robust lottery, ρ = 0",200,1,43.25,9.62997835498,223.05,6.57692307692
+"Robust lottery, ρ = 0.4",200,1,75.75,20.996875,225.025,5.34375
+"Robust lottery, ρ = 1",200,1,129.5,33.73625,238.075,28.5
