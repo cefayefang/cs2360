@@ -264,8 +264,9 @@ def build() -> str:
     # ---------------- column 1: introduction, data
     col = Column(c, COLS[0])
     col.panel("1  Introduction", PANEL_BLUE)
-    col.body("LMArena ranks language models from human votes with a Bradley–Terry (BT) model. How much "
-             "does first place rest on a few votes, and does the answer depend on how votes are aggregated?")
+    col.body("LMArena ranks language models from human votes with a Bradley–Terry (BT) model. Removing a "
+             "few votes can change its winner. Is the maximal lottery, an alternative ranking rule, just as "
+             "fragile?")
     col.sub("Background")
     col.body(f"Huang et al. [1] removed two of {int(float(old['votes'])):,} votes and changed the BT winner. "
              "Lanctot et al. [3] proposed ranking models with voting rules such as the maximal lottery, which "
@@ -400,9 +401,9 @@ def build() -> str:
     col.y += 2
 
     col.panel("7  Conclusion")
-    col.body("Does the fragility of first place depend on the aggregation rule? Being fragile does not: "
-             "under BT and the maximal lottery alike, the leader falls to under 0.1% of the votes. The rule "
-             "changes how many votes it takes and which ones.", 11.4, 14.4)
+    col.body(f"Both ranking rules are fragile. On the same votes, removing {bt['upper']} votes displaces "
+             f"the BT leader and {lot['upper']} the maximal-lottery leader. Each is under 0.1% of the data, "
+             f"and each rule falls to different votes.", 11.4, 14.4)
     col.body("Robustness to vote removal should be a criterion when choosing how to rank models.",
              11.9, 15.2, weight=700)
     col.note("Future work: robustness to added and flipped votes.")

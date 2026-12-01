@@ -7,7 +7,7 @@
 整篇只讲一件事，分五步：
 
 1. **已知**：删 2 张票就能换掉 BT 排行榜的冠军（Huang 等人）。
-2. **问题**：这是 BT 的问题，还是任何汇总规则都这样？换成 maximal lottery 会怎样？
+2. **问题**：maximal lottery 是被提出来的另一种排名规则，它也有同样的脆弱性吗？
 3. **做法**：同一批票、同一批模型，分别找出推翻两条规则冠军所需的票，再把两组票互相交换。
 4. **发现**：两条规则都能被很少的票推翻（BT 找到 77 张，lottery 恰好 13 张，都不到全部投票的 0.1%），但需要的是**完全不同的票**，互相交换后都不起作用。
 5. **含义**：两种脆弱性不是同一回事。Lottery 取决于某一场关键对局谁领先，BT 取决于一个模型的总体战绩。
@@ -32,7 +32,7 @@
 **目的**：让读者在第一页就知道问题、做法和主要发现。
 
 - **第 1 段，背景。** Arena 排行榜用 BT 汇总用户的两两比较，被广泛用来判断哪个模型最好。Huang 等人发现删 2 张票（共 57,477 张）就能换冠军。
-- **第 2 段，问题。** BT 只是汇总规则的一种。Lanctot 等人提出用投票理论的规则评估模型，Khalaf 等人把 maximal lottery 用到了 Arena。两条规则读取证据的方式不同：BT 给每个模型一个总分，lottery 直接看每一对模型谁领先。那么榜首的脆弱性是否取决于规则？
+- **第 2 段，问题。** BT 只是汇总规则的一种。Lanctot 等人提出用投票理论的规则评估模型，Khalaf 等人把 maximal lottery 用到了 Arena。两条规则读取证据的方式不同：BT 给每个模型一个总分，lottery 直接看每一对模型谁领先。那么 maximal lottery 的榜首是否同样脆弱？
 - **第 3 段，做法和三个 RQ。** 一句话各写一个：RQ1 复现并更新 BT 结果；RQ2 在同一批票上比较两条规则；RQ3 把推翻一条规则的票交给另一条。
 - **第 4 段，发现。** 直接给数字：在 46 个模型、128,971 张票上，lottery 恰好 13 张，BT 找到 77 张；两组票没有一张重合，交换后都不起作用。
 - **第 5 段，贡献（可用列表）。**
@@ -134,20 +134,19 @@
 
 ## 7 Conclusion
 
-**目的**：回到 Introduction 提出的问题并回答它，不重复罗列结果。四层，每层一两句。
+**目的**：直接说结论，不重复罗列结果，也不再提问。四层，每层一两句。
 
-1. **回到问题。** 我们问的是：榜首的脆弱性是否取决于用什么规则汇总投票。
-2. **直接回答。** “脆弱”这件事本身不取决于规则：BT 和 maximal lottery 的冠军都能被不到 0.1% 的票推翻。取决于规则的是要多少票，以及是哪些票。
-3. **每个 RQ 一句证据。**
+1. **结论。** BT 和 maximal lottery 都存在删票脆弱性：两条规则的冠军都能被不到 0.1% 的票推翻。
+2. **每个 RQ 一句证据。**
    - RQ1：BT 的脆弱性在 2025 版数据上仍然存在（62 张，0.046%）。
-   - RQ2：同一批票上，lottery 的冠军恰好 13 张被取代，比我们给 BT 找到的 77 张少。
+   - RQ2：同一批票上，lottery 的冠军恰好 13 张被取代，我们给 BT 找到的是 77 张。
    - RQ3：两组票互不通用，各自只对一条规则起作用。
-4. **意味着什么。** 评价一种排名方法好不好时，应该把“对删票的稳健性”作为一条标准来考虑。
-5. **Future work。** 本文只研究了删票。后续应同样考察加票和改票（flip）时的稳健性。其他可做的方向：给每对模型设最低票数，给 BT 求下界。
+3. **意味着什么。** 评价一种排名方法好不好时，应该把“对删票的稳健性”作为一条标准来考虑。
+4. **Future work。** 本文只研究了删票。后续应同样考察加票和改票（flip）时的稳健性。其他可做的方向：给每对模型设最低票数，给 BT 求下界。
 
 英文草稿：
 
-> We asked whether the fragility of a leaderboard’s top spot depends on how votes are aggregated. Being fragile does not: under both Bradley–Terry and the maximal lottery, the leader falls to under 0.1% of the votes. What depends on the rule is how many votes it takes and which ones. BT’s fragility recurs on the 2025 release; on shared votes the lottery leader falls to exactly 13 deletions, fewer than the 77 we found for BT; and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
+> Both Bradley–Terry and the maximal lottery are fragile to vote removal: under either rule, removing under 0.1% of the votes displaces the leader. BT’s fragility recurs on the 2025 release. On shared votes the lottery leader falls to exactly 13 deletions and the BT leader to 77, and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
 
 ## 已定的安排
 

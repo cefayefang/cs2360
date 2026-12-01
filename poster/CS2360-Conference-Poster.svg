@@ -335,9 +335,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <rect x="23.4" y="194.00" width="330" height="310.50" rx="5.2" fill="#B3CBD3" />
 <text x="39.400" y="225.00" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">1  Introduction</text>
 <text x="39.400" y="244.00" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">LMArena ranks language models from human votes</text>
-<text x="39.400" y="258.25" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">with a Bradley–Terry (BT) model. How much does</text>
-<text x="39.400" y="272.50" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">first place rest on a few votes, and does the answer</text>
-<text x="39.400" y="286.75" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">depend on how votes are aggregated?</text>
+<text x="39.400" y="258.25" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">with a Bradley–Terry (BT) model. Removing a few</text>
+<text x="39.400" y="272.50" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes can change its winner. Is the maximal lottery,</text>
+<text x="39.400" y="286.75" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">an alternative ranking rule, just as fragile?</text>
 <text x="39.400" y="304.25" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Background</text>
 <text x="39.400" y="322.25" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Huang et al. [1] removed two of 57,477 votes and</text>
 <text x="39.400" y="336.50" fill="#22282A" font-size="11.45" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">changed the BT winner. Lanctot et al. [3] proposed</text>
@@ -3497,14 +3497,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <text x="1113.600" y="835.65" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">“Leader” is our reading: Gemini still holds 33%.</text>
 <rect x="1086.6" y="870.25" width="330" height="184.75" rx="5.2" fill="#E3E3E3" />
 <text x="1102.600" y="901.25" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">7  Conclusion</text>
-<text x="1102.600" y="920.25" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Does the fragility of first place depend on the</text>
-<text x="1102.600" y="934.65" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">aggregation rule? Being fragile does not: under BT and</text>
-<text x="1102.600" y="949.05" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">the maximal lottery alike, the leader falls to under 0.1%</text>
-<text x="1102.600" y="963.45" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">of the votes. The rule changes how many votes it takes</text>
-<text x="1102.600" y="977.85" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">and which ones.</text>
-<text x="1102.600" y="997.00" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Robustness to vote removal should be a criterion</text>
-<text x="1102.600" y="1012.20" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">when choosing how to rank models.</text>
-<text x="1102.600" y="1030.65" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Future work: robustness to added and flipped votes.</text>
+<text x="1102.600" y="920.25" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Both ranking rules are fragile. On the same votes,</text>
+<text x="1102.600" y="934.65" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">removing 77 votes displaces the BT leader and 13 the</text>
+<text x="1102.600" y="949.05" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">maximal-lottery leader. Each is under 0.1% of the data,</text>
+<text x="1102.600" y="963.45" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">and each rule falls to different votes.</text>
+<text x="1102.600" y="982.60" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Robustness to vote removal should be a criterion</text>
+<text x="1102.600" y="997.80" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">when choosing how to rank models.</text>
+<text x="1102.600" y="1016.25" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Future work: robustness to added and flipped votes.</text>
 <text x="23.400" y="1068.40" fill="#22282A" font-size="9.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">References</text>
 <a xlink:href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/92d777fb721936613b6444b07c4ffc18-Abstract-Conference.html">
 <text x="90.000" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[1] Huang et al. Dropping Just a Handful of Preferences Can Change Top Large Language Model Rankings. ICLR 2026.</text>
@@ -3515,4 +3514,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <a xlink:href="https://arxiv.org/abs/2312.03121">
 <text x="890.637" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[3] Lanctot et al. Evaluating Agents using Social Choice Theory. arXiv:2312.03121.</text>
 </a>
-<text x="1220.592" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · f27615e</text></svg>
+<text x="1214.948" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · d7749de</text></svg>
