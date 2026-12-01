@@ -264,9 +264,9 @@ def build() -> str:
     # ---------------- column 1: introduction, data
     col = Column(c, COLS[0])
     col.panel("1  Introduction", PANEL_BLUE)
-    col.body("LMArena ranks language models from human votes with a Bradley–Terry (BT) model. Removing a "
-             "few votes can change its winner. Is the maximal lottery, an alternative ranking rule, just as "
-             "fragile?")
+    col.body("LMArena ranks language models from human votes. How sensitive is the top of such a ranking "
+             "to removing a few votes? We ask this for two ranking rules: Bradley–Terry (BT), which Arena "
+             "uses, and the maximal lottery.")
     col.sub("Background")
     col.body(f"Huang et al. [1] removed two of {int(float(old['votes'])):,} votes and changed the BT winner. "
              "Lanctot et al. [3] proposed ranking models with voting rules such as the maximal lottery, which "
@@ -401,9 +401,9 @@ def build() -> str:
     col.y += 2
 
     col.panel("7  Conclusion")
-    col.body(f"Both ranking rules are fragile. On the same votes, removing {bt['upper']} votes displaces "
-             f"the BT leader and {lot['upper']} the maximal-lottery leader. Each is under 0.1% of the data, "
-             f"and each rule falls to different votes.", 11.4, 14.4)
+    col.body(f"Top LLM rankings are highly sensitive to vote removal under both rules. On the same votes, "
+             f"removing {bt['upper']} votes displaces the BT leader and {lot['upper']} the maximal-lottery "
+             f"leader. Each is under 0.1% of the data, and each rule falls to different votes.", 11.4, 14.4)
     col.body("Robustness to vote removal should be a criterion when choosing how to rank models.",
              11.9, 15.2, weight=700)
     col.note("Future work: robustness to added and flipped votes.")

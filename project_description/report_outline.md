@@ -7,7 +7,7 @@
 整篇只讲一件事，分五步：
 
 1. **已知**：删 2 张票就能换掉 BT 排行榜的冠军（Huang 等人）。
-2. **问题**：maximal lottery 是被提出来的另一种排名规则，它也有同样的脆弱性吗？
+2. **问题**：就是标题那句，顶部的 LLM 排名对删票有多敏感？我们对两条排名规则分别回答：Arena 在用的 BT，以及另一种被提出的规则 maximal lottery。
 3. **做法**：同一批票、同一批模型，分别找出推翻两条规则冠军所需的票，再把两组票互相交换。
 4. **发现**：两条规则都能被很少的票推翻（BT 找到 77 张，lottery 恰好 13 张，都不到全部投票的 0.1%），但需要的是**完全不同的票**，互相交换后都不起作用。
 5. **含义**：两种脆弱性不是同一回事。Lottery 取决于某一场关键对局谁领先，BT 取决于一个模型的总体战绩。
@@ -134,9 +134,9 @@
 
 ## 7 Conclusion
 
-**目的**：直接说结论，不重复罗列结果，也不再提问。四层，每层一两句。
+**目的**：回答标题的问题“How sensitive are top LLM rankings to vote removal?”，不重复罗列结果。四层，每层一两句。
 
-1. **结论。** BT 和 maximal lottery 都存在删票脆弱性：两条规则的冠军都能被不到 0.1% 的票推翻。
+1. **回答标题的问题。** 非常敏感，而且两条规则都是：BT 和 maximal lottery 的冠军都能被不到 0.1% 的票推翻。
 2. **每个 RQ 一句证据。**
    - RQ1：BT 的脆弱性在 2025 版数据上仍然存在（62 张，0.046%）。
    - RQ2：同一批票上，lottery 的冠军恰好 13 张被取代，我们给 BT 找到的是 77 张。
@@ -146,7 +146,7 @@
 
 英文草稿：
 
-> Both Bradley–Terry and the maximal lottery are fragile to vote removal: under either rule, removing under 0.1% of the votes displaces the leader. BT’s fragility recurs on the 2025 release. On shared votes the lottery leader falls to exactly 13 deletions and the BT leader to 77, and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
+> Top LLM rankings are highly sensitive to vote removal under both Bradley–Terry and the maximal lottery: under either rule, removing under 0.1% of the votes displaces the leader. BT’s fragility recurs on the 2025 release. On shared votes the lottery leader falls to exactly 13 deletions and the BT leader to 77, and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
 
 ## 已定的安排
 
