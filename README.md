@@ -57,7 +57,7 @@ All results are deterministic; the bootstrap uses a fixed seed.
 |---|---|---|---|
 | `cohort` | `data_description.csv`, `excluded_models.csv` | `data` | data section |
 | `rq1` | `rq1.csv` | | RQ1 table |
-| `main` | `closest_matchups.csv`, `main.csv`, `dropped_votes.csv`, `cross.csv` | `cross` | RQ2 table, RQ3 figure |
+| `main` | `closest_matchups.csv`, `main.csv`, `lottery_stages.csv`, `dropped_votes.csv`, `cross.csv` | `cross` | RQ2 table, RQ3 figure |
 | `bootstrap` | `bootstrap.csv` | `bootstrap` | bootstrap figure |
 
 `results/raw/*.json` holds the complete output of each stage, including every deleted vote. Figures are saved as PDF and PNG.

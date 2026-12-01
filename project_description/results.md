@@ -70,13 +70,22 @@ The rule guarantees one vote per pair, not many. Tables: `data_description.csv`,
 | Lottery top-1 | 13 | exact | 0.010% | Grok 4 has the highest probability in the unique optimal lottery |
 | Bipartisan set | 8 | exact | 0.006% | the set becomes {Gemini 2.5 Pro, Grok 4} |
 
-The lottery passes through three stages as Gemini's wins over Grok are removed:
+The lottery passes through three stages as Gemini's wins over Grok are removed (`lottery_stages.csv`):
+
+| Stage | Votes removed | Gemini–Grok | Lottery | Gemini displaced |
+|---|---:|---:|---|---|
+| Original votes | 0 | 22–14 | Gemini 100% | no |
+| Tie the closest matchup | 8 | 14–14 | Gemini 69.2–100%, Grok 0–30.8% | no |
+| Gemini one vote behind | 9 | 13–14 | Gemini 64.0%, Grok 28.5%, ChatGPT-4o 7.5% | no |
+| Smallest deletion overall | 13 | 13–14 | Grok 54.8%, Gemini 32.8%, DeepSeek R1 12.4% | yes |
+| Smallest deletion inside one matchup | 15 | 7–14 | ChatGPT-4o 41.7%, Gemini 40.3%, Grok 18.0% | yes |
+
 
 - **8 votes** tie the matchup at 14–14. Grok enters the bipartisan set: across optimal lotteries it can hold 0% to 30.8% and Gemini 69.2% to 100%. Gemini can still be first. Fewer than 8 deletions leave Gemini a Condorcet winner, so 8 is exact.
 - **9 votes** put Grok ahead 14–13, yet Gemini stays first: the unique lottery is Gemini 64.0%, Grok 28.5%, ChatGPT-4o 7.5%. Grok itself trails ChatGPT-4o (5–10) and DeepSeek R1 (9–11), so beating Gemini once does not make it the leader.
 - **13 votes** displace Gemini: 9 of Gemini's wins over Grok plus 4 of ChatGPT-4o's wins over Grok, which weaken the model that holds Grok back. The unique lottery becomes Grok 54.8%, Gemini 32.8%, DeepSeek R1 12.4%. The exhaustive check finds no displacing set of 12 or fewer votes, so 13 is exact. Deleting within the Gemini–Grok matchup alone needs 15 votes.
 
-The BT count is an upper bound and the lottery count is exact, so their ratio is not a measure of relative stability; RQ3 gives the like-for-like comparison. Tables: `main.csv`, `dropped_votes.csv`.
+The BT count is an upper bound and the lottery count is exact, so their ratio is not a measure of relative stability; RQ3 gives the like-for-like comparison. Tables: `main.csv`, `lottery_stages.csv`, `dropped_votes.csv`.
 
 ## RQ3: the same deletions under both rules
 

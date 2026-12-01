@@ -190,6 +190,8 @@ def run_main() -> None:
                   ties_before=int(table.ties[table.models.index(d["winner"]), table.models.index(d["loser"])]))
              for name, r in results.items() for d in r["drops"]]
     save_table(pd.DataFrame(drops), "dropped_votes")
+    if cw is not None:
+        save_table(lottery_stages(table, cw, results["Lottery top-1"]), "lottery_stages")
     bt_leader, lottery_leader = int(order[0]), rules.possible_leaders(M)[0]
     states = {"Original votes": snapshot(table, bt_leader, lottery_leader)}
     labels = {"Bipartisan set": "set-change", "Lottery top-1": "lottery", "BT top-1": "BT"}
@@ -207,6 +209,40 @@ def run_main() -> None:
                                   bipartisan_set=", ".join(s["bipartisan_set"]))
                              for label, s in states.items()]), "cross")
     plot_cross()
+
+
+def lottery_stages(table: VoteTable, cw: int, top1: dict) -> pd.DataFrame:
+    """The lottery as the leader's wins over its closest opponent are removed, then the two witnesses.
+
+    Rows: nothing removed; the matchup tied (d votes); the leader one vote behind (d + 1);
+    the smallest deletion inside that one matchup; the smallest deletion overall.
+    """
+    leads = table.wins[cw] - table.wins[:, cw]
+    rival = min((j for j in range(table.n_models) if j != cw), key=lambda j: leads[j])
+    d = int(leads[rival])
+
+    def within(n):
+        return [dict(winner=table.models[cw], loser=table.models[rival], tie=False, n=n)]
+
+    cases = [("Original votes", []), (f"Tie the closest matchup ({d} votes)", within(d)),
+             (f"Leader one vote behind ({d + 1} votes)", within(d + 1))]
+    if top1.get("one_matchup"):
+        cases.append(("Smallest deletion inside one matchup", top1["one_matchup"]))
+    cases.append(("Smallest deletion overall", top1["drops"]))
+    rows = []
+    for label, drops in cases:
+        after = table.without(drops)
+        M = rules.margin_matrix(after.wins)
+        ranges = {after.models[i]: rules.weight_range(M, i) for i in rules.bipartisan_set(M)}
+        rows.append(dict(
+            stage=label, votes_removed=sum(x["n"] for x in drops),
+            removed="; ".join(f"{x['n']} x {x['winner']} beat {x['loser']}" for x in drops),
+            closest_matchup=f"{after.wins[cw, rival]}-{after.wins[rival, cw]}",
+            possible_leaders=", ".join(after.models[i] for i in rules.possible_leaders(M)),
+            leader_displaced=rules.best_lead(M, cw) < -rules.TOL,
+            lottery="; ".join(f"{m} {100 * lo:.1f}%" if hi - lo < 1e-6 else f"{m} {100 * lo:.1f}-{100 * hi:.1f}%"
+                              for m, (lo, hi) in sorted(ranges.items(), key=lambda kv: -kv[1][1]))))
+    return pd.DataFrame(rows)
 
 
 DISPLAY = {"gemini-2.5-pro": "Gemini 2.5 Pro", "grok-4-0709": "Grok 4", "deepseek-r1-0528": "DeepSeek R1",

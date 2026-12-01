@@ -247,6 +247,14 @@
      "tie": false,
      "n": 4
     }
+   ],
+   "one_matchup": [
+    {
+     "winner": "gemini-2.5-pro",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 15
+    }
    ]
   },
   "Bipartisan set": {

@@ -340,6 +340,7 @@ def lottery_change(table: VoteTable, max_greedy_steps: int = 60) -> dict:
                 n = _fewest_in_cell(wins, i, a, b, 1, best_n - 1)
                 if n is not None:
                     best_n, best, method = n, {(a, b, False): n}, "one matchup"
+    one_matchup = None if best is None else _records(table, best)   # kept for comparison in the report
     # Close the gap: allow one more deletion at a time until some set works.
     gave_up = False
     while best_n > lower and not gave_up:
@@ -360,7 +361,7 @@ def lottery_change(table: VoteTable, max_greedy_steps: int = 60) -> dict:
     after = rules.margin_matrix(table.without(drops).wins)
     assert rules.best_lead(after, i) < -TOL, "lottery witness failed verification"
     return _result("verified", before, lower=lower, upper=int(best_n), drops=drops, method=method,
-                   after=[table.models[x] for x in rules.possible_leaders(after)])
+                   after=[table.models[x] for x in rules.possible_leaders(after)], one_matchup=one_matchup)
 
 
 # ==========================================================================

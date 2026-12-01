@@ -1,0 +1,6 @@
+stage,votes_removed,removed,closest_matchup,possible_leaders,leader_displaced,lottery
+Original votes,0,,22-14,gemini-2.5-pro,False,gemini-2.5-pro 100.0%
+Tie the closest matchup (8 votes),8,8 x gemini-2.5-pro beat grok-4-0709,14-14,gemini-2.5-pro,False,gemini-2.5-pro 69.2-100.0%; grok-4-0709 0.0-30.8%
+Leader one vote behind (9 votes),9,9 x gemini-2.5-pro beat grok-4-0709,13-14,gemini-2.5-pro,False,gemini-2.5-pro 64.0%; grok-4-0709 28.5%; chatgpt-4o-latest-20250326 7.5%
+Smallest deletion inside one matchup,15,15 x gemini-2.5-pro beat grok-4-0709,7-14,chatgpt-4o-latest-20250326,True,chatgpt-4o-latest-20250326 41.7%; gemini-2.5-pro 40.3%; grok-4-0709 18.0%
+Smallest deletion overall,13,9 x gemini-2.5-pro beat grok-4-0709; 4 x chatgpt-4o-latest-20250326 beat grok-4-0709,13-14,grok-4-0709,True,grok-4-0709 54.8%; gemini-2.5-pro 32.8%; deepseek-r1-0528 12.4%
