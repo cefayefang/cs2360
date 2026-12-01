@@ -3474,38 +3474,37 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <text x="1110.600" y="477.25" fill="#3F494C" font-size="7.4" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Bar height = number of resamples. Dashed line and diamond = original sample.</text>
 <text x="1102.600" y="498.75" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Figure 3. BT needed more votes than the lottery in all 196</text>
 <text x="1102.600" y="512.10" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">resamples with a unique lottery leader.</text>
-<rect x="1086.6" y="546.95" width="330" height="348.80" rx="5.2" fill="#E3E3E3" />
+<rect x="1086.6" y="546.95" width="330" height="307.30" rx="5.2" fill="#E3E3E3" />
 <text x="1102.600" y="577.95" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">6  Discussion</text>
 <text x="1102.600" y="595.45" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Is the lottery leader safer than BT’s? No.</text>
 <text x="1102.600" y="613.45" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">On the same votes the lottery leader fell to 13</text>
 <text x="1102.600" y="628.25" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">deletions, fewer than the 77 we found for BT, and</text>
-<text x="1102.600" y="643.05" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">fewer in every resample. Both are under 0.1% of the</text>
-<text x="1102.600" y="657.85" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes.</text>
-<text x="1102.600" y="675.90" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Why the decisive votes differ</text>
-<text x="1102.600" y="693.90" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">If both leaders were fragile for the same reason, the</text>
-<text x="1102.600" y="708.70" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">same votes would move both. They do not. The</text>
-<text x="1102.600" y="723.50" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">lottery reads each matchup separately, so its closest</text>
-<text x="1102.600" y="738.30" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">one sets the threshold: Gemini and Grok share only</text>
-<text x="1102.600" y="753.10" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">36 decided votes. BT pools all matchups, so those</text>
-<text x="1102.600" y="767.90" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes barely register, but a challenger rises when its</text>
-<text x="1102.600" y="782.70" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">other losses disappear.</text>
-<text x="1102.600" y="800.75" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Limitations</text>
-<text x="1103.600" y="818.75" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
-<text x="1113.600" y="818.75" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">BT counts are upper bounds; we have no lower bound.</text>
-<text x="1103.600" y="834.60" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
-<text x="1113.600" y="834.60" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">One cohort, deletions only. It guarantees one vote per</text>
-<text x="1113.600" y="847.95" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">pair, not many.</text>
-<text x="1103.600" y="863.80" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
-<text x="1113.600" y="863.80" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">“Leader” is our reading: Gemini keeps 33% after 13</text>
-<text x="1113.600" y="877.15" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">deletions.</text>
-<rect x="1086.6" y="911.75" width="330" height="143.25" rx="5.2" fill="#E3E3E3" />
-<text x="1102.600" y="942.75" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">7  Conclusion</text>
-<text x="1102.600" y="961.75" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Switching from BT to a maximal lottery does not</text>
-<text x="1102.600" y="976.55" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">make first place safer: both leaders fall to a handful of</text>
-<text x="1102.600" y="991.35" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes.</text>
-<text x="1102.600" y="1010.90" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">What differs is which votes matter. The lottery</text>
-<text x="1102.600" y="1026.10" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">leader falls when one close matchup flips. The BT</text>
-<text x="1102.600" y="1041.30" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">leader falls when a rival’s losses are removed.</text>
+<text x="1102.600" y="643.05" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">fewer in every resample.</text>
+<text x="1102.600" y="661.10" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Why the decisive votes differ</text>
+<text x="1102.600" y="679.10" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">If both leaders were fragile for the same reason, the</text>
+<text x="1102.600" y="693.90" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">same votes would move both. They do not. The</text>
+<text x="1102.600" y="708.70" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">lottery reads each matchup separately, so its closest</text>
+<text x="1102.600" y="723.50" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">one sets the threshold: Gemini and Grok share only</text>
+<text x="1102.600" y="738.30" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">36 decided votes. BT pools all matchups, so those</text>
+<text x="1102.600" y="753.10" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes barely register, but a challenger rises when its</text>
+<text x="1102.600" y="767.90" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">other losses disappear.</text>
+<text x="1102.600" y="785.95" fill="#22282A" font-size="13.1" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Limitations</text>
+<text x="1103.600" y="803.95" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
+<text x="1113.600" y="803.95" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">BT counts are upper bounds; we have no lower bound.</text>
+<text x="1103.600" y="819.80" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
+<text x="1113.600" y="819.80" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">One cohort. A pair needs only one vote to count.</text>
+<text x="1103.600" y="835.65" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">•</text>
+<text x="1113.600" y="835.65" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">“Leader” is our reading: Gemini still holds 33%.</text>
+<rect x="1086.6" y="870.25" width="330" height="184.75" rx="5.2" fill="#E3E3E3" />
+<text x="1102.600" y="901.25" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">7  Conclusion</text>
+<text x="1102.600" y="920.25" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Does the fragility of first place depend on the</text>
+<text x="1102.600" y="934.65" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">aggregation rule? Being fragile does not: under BT and</text>
+<text x="1102.600" y="949.05" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">the maximal lottery alike, the leader falls to under 0.1%</text>
+<text x="1102.600" y="963.45" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">of the votes. The rule changes how many votes it takes</text>
+<text x="1102.600" y="977.85" fill="#22282A" font-size="11.4" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">and which ones.</text>
+<text x="1102.600" y="997.00" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">Robustness to vote removal should be a criterion</text>
+<text x="1102.600" y="1012.20" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">when choosing how to rank models.</text>
+<text x="1102.600" y="1030.65" fill="#3F494C" font-size="10.65" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Future work: robustness to added and flipped votes.</text>
 <text x="23.400" y="1068.40" fill="#22282A" font-size="9.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">References</text>
 <a xlink:href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/92d777fb721936613b6444b07c4ffc18-Abstract-Conference.html">
 <text x="90.000" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[1] Huang et al. Dropping Just a Handful of Preferences Can Change Top Large Language Model Rankings. ICLR 2026.</text>
@@ -3516,4 +3515,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <a xlink:href="https://arxiv.org/abs/2312.03121">
 <text x="890.637" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[3] Lanctot et al. Evaluating Agents using Social Choice Theory. arXiv:2312.03121.</text>
 </a>
-<text x="1216.550" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · 810b706</text></svg>
+<text x="1220.592" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · f27615e</text></svg>

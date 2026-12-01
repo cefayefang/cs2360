@@ -125,20 +125,29 @@
 
 - **含义一：脆弱性不是 BT 独有的。** 两条规则都能被不到 0.1% 的票推翻。
 - **含义二：脆弱的方式不同。** Lottery 的门槛由最接近的一场对局决定，那场对局只有 36 张胜负票。BT 把所有对局合在一起，单场影响被稀释，但可以通过抹掉挑战者的败绩来推翻。
-- **含义三：对排行榜设计的启发。** 选择只看两两对局的规则时，每一对的票数是否充足变得更重要。
+- **含义三：对选择排名方法的启发。** 比较排名方法时，对删票的稳健性应当是一条评价标准；选择只看两两对局的规则时，每一对的票数是否充足尤其重要。
 - **局限**（四条，各一句）：
   - BT 的票数是上界，没有下界。
   - 选样规则只要求每对至少一张票，没有要求票数充足。
   - “概率最高者为榜首”是本文的读法；榜首换了不代表整个分布变化大（删 13 张后 Gemini 仍有 32.8%）。
-  - 只研究删票，只有一个数据集的一个样本。
+  - 只研究删票（加票和改票留作后续工作），只有一个数据集的一个样本。
 
 ## 7 Conclusion
 
-三句话：
+**目的**：回到 Introduction 提出的问题并回答它，不重复罗列结果。四层，每层一两句。
 
-1. 在同一批 Arena 投票上，BT 和 maximal lottery 的榜首都能被极少的票推翻。
-2. 但两条规则需要的票不同，互相交换后不起作用，说明它们的脆弱性来源不同。
-3. 后续工作：加票和改票、对每对模型设置最低票数、给 BT 求下界。
+1. **回到问题。** 我们问的是：榜首的脆弱性是否取决于用什么规则汇总投票。
+2. **直接回答。** “脆弱”这件事本身不取决于规则：BT 和 maximal lottery 的冠军都能被不到 0.1% 的票推翻。取决于规则的是要多少票，以及是哪些票。
+3. **每个 RQ 一句证据。**
+   - RQ1：BT 的脆弱性在 2025 版数据上仍然存在（62 张，0.046%）。
+   - RQ2：同一批票上，lottery 的冠军恰好 13 张被取代，比我们给 BT 找到的 77 张少。
+   - RQ3：两组票互不通用，各自只对一条规则起作用。
+4. **意味着什么。** 评价一种排名方法好不好时，应该把“对删票的稳健性”作为一条标准来考虑。
+5. **Future work。** 本文只研究了删票。后续应同样考察加票和改票（flip）时的稳健性。其他可做的方向：给每对模型设最低票数，给 BT 求下界。
+
+英文草稿：
+
+> We asked whether the fragility of a leaderboard’s top spot depends on how votes are aggregated. Being fragile does not: under both Bradley–Terry and the maximal lottery, the leader falls to under 0.1% of the votes. What depends on the rule is how many votes it takes and which ones. BT’s fragility recurs on the 2025 release; on shared votes the lottery leader falls to exactly 13 deletions, fewer than the 77 we found for BT; and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
 
 ## 已定的安排
 

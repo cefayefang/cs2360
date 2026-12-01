@@ -387,8 +387,7 @@ def build() -> str:
     col.sub("Is the lottery leader safer than BT’s? No.")
     pair_votes = int(g.wins + g.losses)
     col.body(f"On the same votes the lottery leader fell to {lot['upper']} deletions, fewer than the "
-             f"{bt['upper']} we found for BT, and fewer in every resample. Both are under 0.1% of the votes.",
-             11.6, 14.8)
+             f"{bt['upper']} we found for BT, and fewer in every resample.", 11.6, 14.8)
     col.sub("Why the decisive votes differ")
     col.body(f"If both leaders were fragile for the same reason, the same votes would move both. They do "
              f"not. The lottery reads each matchup separately, so its closest one sets the threshold: Gemini "
@@ -396,16 +395,17 @@ def build() -> str:
              f"register, but a challenger rises when its other losses disappear.", 11.6, 14.8)
     col.sub("Limitations")
     col.bullet("BT counts are upper bounds; we have no lower bound.")
-    col.bullet("One cohort, deletions only. It guarantees one vote per pair, not many.")
-    col.bullet(f"“Leader” is our reading: Gemini keeps {100 * s_lot['lottery_leader_weight'][0]:.0f}% "
-               f"after {lot['upper']} deletions.")
+    col.bullet("One cohort. A pair needs only one vote to count.")
+    col.bullet(f"“Leader” is our reading: Gemini still holds {100 * s_lot['lottery_leader_weight'][0]:.0f}%.")
     col.y += 2
 
     col.panel("7  Conclusion")
-    col.body("Switching from BT to a maximal lottery does not make first place safer: both leaders fall "
-             "to a handful of votes.", 11.6, 14.8)
-    col.body("What differs is which votes matter. The lottery leader falls when one close matchup "
-             "flips. The BT leader falls when a rival’s losses are removed.", 11.9, 15.2, weight=700)
+    col.body("Does the fragility of first place depend on the aggregation rule? Being fragile does not: "
+             "under BT and the maximal lottery alike, the leader falls to under 0.1% of the votes. The rule "
+             "changes how many votes it takes and which ones.", 11.4, 14.4)
+    col.body("Robustness to vote removal should be a criterion when choosing how to rank models.",
+             11.9, 15.2, weight=700)
+    col.note("Future work: robustness to added and flipped votes.")
     col.close(BOTTOM)
 
     # references
