@@ -23,6 +23,7 @@ Chatbot Arena ranks language models from votes in which a user compares two mode
 | [project_description/项目理解文档.md](project_description/项目理解文档.md) | the whole project explained in Chinese, with small worked examples |
 | [notebooks/01_data.ipynb](notebooks/01_data.ipynb) | data description and the cohort selection, step by step |
 | [notebooks/02_results.ipynb](notebooks/02_results.ipynb) | every result table and figure, plus a re-check of the deletion sets |
+| [poster/CS2360-Conference-Poster.pdf](poster/CS2360-Conference-Poster.pdf) | the conference poster (also as SVG and PNG) |
 
 ## Reproduce
 
@@ -50,6 +51,13 @@ To run one part:
 ```
 
 All results are deterministic; the bootstrap uses a fixed seed.
+
+The poster reads its numbers from `results/`, so rebuild it after rerunning the study:
+
+```sh
+.venv/bin/python poster/make_poster.py                                   # writes the SVG
+rsvg-convert -f pdf -o poster/CS2360-Conference-Poster.pdf poster/CS2360-Conference-Poster.svg
+```
 
 ## What each stage writes
 
