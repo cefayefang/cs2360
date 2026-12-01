@@ -264,14 +264,14 @@ def build() -> str:
     # ---------------- column 1: introduction, data
     col = Column(c, COLS[0])
     col.panel("1  Introduction", PANEL_BLUE)
-    col.body("LMArena ranks language models from human votes. How sensitive is the top of the ranking to "
-             "removing a few votes? We ask this for Bradley–Terry (BT), which Arena uses, and for the "
-             "maximal lottery.")
-    col.sub("Background")
-    col.body(f"Huang et al. [1] removed two of {int(float(old['votes'])):,} votes and changed the BT winner. "
-             "Lanctot et al. [3] proposed ranking models with voting rules such as the maximal lottery, which "
-             "reads who leads each head-to-head matchup. Khalaf et al. [2] applied it to Arena votes. No one "
-             "has asked how a lottery responds to vote removal.")
+    col.body(f"LMArena ranks language models from human votes with a Bradley–Terry (BT) model. BT has two "
+             f"known weaknesses. Removing two of {int(float(old['votes'])):,} votes changed its winner [1]. And it "
+             f"need not rank first a model that beats every rival head-to-head, nor can it express a cycle "
+             f"(A beats B, B beats C, C beats A).")
+    col.sub("A better rule in theory")
+    col.body("The maximal lottery fixes the second weakness: a model that beats every rival gets "
+             "probability 1, and a cycle shares the probability. It was proposed for ranking models [3] and "
+             "applied to Arena votes [2]. Is it robust to vote removal? No one has checked.")
     col.y += 1
     col.rq("RQ1", "Does BT’s fragility recur on newer data?")
     col.rq("RQ2", "On the same votes, how many deletions displace each rule’s leader?")
@@ -324,18 +324,19 @@ def build() -> str:
 
     col.panel("4  Results")
     col.rq_head("RQ1", "Does BT’s fragility recur on newer data?")
+    huang = ["2", "3", "–", "–"]             # reported by Huang et al. [1], Section 4.2
     rows = []
     for k, r in enumerate(d["rq1"].itertuples()):
         rows.append(["Earlier" if k == 0 else "2025" if k == 2 else "", r.target.replace("top-", "Top-"),
-                     (f"≤{r.votes_removed}", 700, INK), f"{r.percent_of_votes:.3f}%", f"{r.gap_elo:.1f}"])
-    col.table(["Release", "Change", "Votes", "Share", "Elo gap"], rows, [8, 70, 150, 215, 284],
-              ["start", "start", "end", "end", "end"], size=10.6, row_h=17.2)
+                     huang[k], (f"≤{r.votes_removed}", 700, INK), f"{r.percent_of_votes:.3f}%",
+                     f"{r.gap_elo:.1f}"])
+    col.table(["Release", "Change", "[1]", "Ours", "Share", "Elo gap"], rows, [8, 62, 128, 168, 226, 284],
+              ["start", "start", "end", "end", "end", "end"], size=10.6, row_h=17.2)
     r1, r3 = d["rq1"].iloc[0], d["rq1"].iloc[2]
-    col.body(f"We reproduced the two-vote flip. The 2025 release needs {r3.votes_removed} votes, still "
-             f"{r3.percent_of_votes:.3f}% of the data. The count follows the gap at the boundary: the top two "
-             f"were {r1.gap_elo:.1f} Elo apart earlier and {r3.gap_elo:.1f} apart in 2025. A different set of "
-             f"{d['rq1'].iloc[3].votes_removed} votes changed the 2025 top five, where the gap was "
-             f"{d['rq1'].iloc[3].gap_elo:.1f} Elo.")
+    col.body(f"We match Huang et al. [1] on the earlier release: two votes for the leader, three for the "
+             f"top five. The 2025 release needs {r3.votes_removed} votes, still {r3.percent_of_votes:.3f}% of "
+             f"the data. The count follows the Elo gap at the boundary: {r1.gap_elo:.1f} between the top two "
+             f"earlier, {r3.gap_elo:.1f} in 2025.")
     col.close(BOTTOM)
 
     # ---------------- column 3: RQ2, RQ3
@@ -385,15 +386,15 @@ def build() -> str:
              f"with a unique lottery leader.")
 
     col.panel("6  Discussion")
-    col.sub("Is the lottery leader safer than BT’s? No.")
+    col.sub("Better in theory, still fragile")
     pair_votes = int(g.wins + g.losses)
     col.body(f"On the same votes the lottery leader fell to {lot['upper']} deletions, fewer than the "
-             f"{bt['upper']} we found for BT, and fewer in every resample.", 11.6, 14.8)
-    col.sub("Why the decisive votes differ")
-    col.body(f"If both leaders were fragile for the same reason, the same votes would move both. They do "
-             f"not. The lottery reads each matchup separately, so its closest one sets the threshold: Gemini "
-             f"and Grok share only {pair_votes} decided votes. BT pools all matchups, so those votes barely "
-             f"register, but a challenger rises when its other losses disappear.", 11.6, 14.8)
+             f"{bt['upper']} we found for BT, and fewer in every resample.", 11.4, 14.4)
+    col.sub("Its strength is its weak point")
+    col.body(f"The lottery reads each head-to-head matchup directly. That is why Gemini, which beats every "
+             f"rival, gets probability 1. It is also why the closest matchup sets the threshold: Gemini and "
+             f"Grok share only {pair_votes} decided votes. BT pools all matchups, so those votes barely "
+             f"register; it falls when a rival’s other losses are removed.", 11.4, 14.4)
     col.sub("Limitations")
     col.bullet("BT counts are upper bounds; we have no lower bound.")
     col.bullet("One cohort. A pair needs only one vote to count.")
@@ -401,9 +402,9 @@ def build() -> str:
     col.y += 2
 
     col.panel("7  Conclusion")
-    col.body(f"Top LLM rankings are highly sensitive to vote removal under both rules. On the same votes, "
-             f"removing {bt['upper']} votes displaces the BT leader and {lot['upper']} the maximal-lottery "
-             f"leader. Each is under 0.1% of the data, and each rule falls to different votes.", 11.4, 14.4)
+    col.body(f"Respecting Condorcet winners and cycles does not make a ranking rule robust to vote removal. "
+             f"{lot['upper']} deletions displaced the maximal-lottery leader and {bt['upper']} the BT leader, "
+             f"each under 0.1% of the votes.", 11.4, 14.4)
     col.body("Robustness to vote removal should be a criterion when choosing how to rank models.",
              11.9, 15.2, weight=700)
     col.note("Future work: robustness to added and flipped votes.")

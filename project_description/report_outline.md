@@ -4,13 +4,15 @@
 
 ## 故事线
 
-整篇只讲一件事，分五步：
+整篇只讲一件事，分七步：
 
-1. **已知**：删 2 张票就能换掉 BT 排行榜的冠军（Huang 等人）。
-2. **问题**：就是标题那句，顶部的 LLM 排名对删票有多敏感？我们对两条排名规则分别回答：Arena 在用的 BT，以及另一种被提出的规则 maximal lottery。
-3. **做法**：同一批票、同一批模型，分别找出推翻两条规则冠军所需的票，再把两组票互相交换。
-4. **发现**：两条规则都能被很少的票推翻（BT 找到 77 张，lottery 恰好 13 张，都不到全部投票的 0.1%），但需要的是**完全不同的票**，互相交换后都不起作用。
-5. **含义**：两种脆弱性不是同一回事。Lottery 取决于某一场关键对局谁领先，BT 取决于一个模型的总体战绩。
+1. **BT 是标准做法，但有两个已知问题。** 一是删 2 张票就能换掉冠军（Huang 等人）。二是它不保证把 Condorcet winner 排第一，也表达不了循环偏好。
+2. **Maximal lottery 解决了第二个问题**，因此被提出来用于模型评估（Lanctot、Khalaf）。
+3. **但没人查过它在第一个问题上表现如何。** 这条理论性质更好的规则，对删票稳健吗？这就是标题的问题。
+4. **做法**：先复现 Huang 的 BT 结果并在新数据上更新（RQ1）；再在同一批票上分别找出推翻两条规则冠军所需的票（RQ2）；最后把两组票互相交换（RQ3）。
+5. **发现**：Maximal lottery 并不稳健。恰好 13 张票就取代了它的冠军，比我们给 BT 找到的 77 张还少，都不到全部投票的 0.1%。两组票互不通用。
+6. **解释**：让 lottery 在理论上更好的那个特点，也就是直接读每一场两两对局，正是它脆弱的来源。最接近的那一场（Gemini 对 Grok，36 张票）决定了门槛。
+7. **结论**：一条规则能正确处理 Condorcet winner 和循环，不代表它对删票稳健。评价排名方法时两方面都要看。加票和改票是后续工作。
 
 建议标题：*How sensitive are Arena leaderboard winners to vote deletion? Bradley–Terry versus maximal lotteries*
 
@@ -31,17 +33,20 @@
 
 **目的**：让读者在第一页就知道问题、做法和主要发现。
 
-- **第 1 段，背景。** Arena 排行榜用 BT 汇总用户的两两比较，被广泛用来判断哪个模型最好。Huang 等人发现删 2 张票（共 57,477 张）就能换冠军。
-- **第 2 段，问题。** BT 只是汇总规则的一种。Lanctot 等人提出用投票理论的规则评估模型，Khalaf 等人把 maximal lottery 用到了 Arena。两条规则读取证据的方式不同：BT 给每个模型一个总分，lottery 直接看每一对模型谁领先。于是我们对两条规则都问标题那个问题：榜首对删票有多敏感？
-- **第 3 段，做法和三个 RQ。** 一句话各写一个：RQ1 复现并更新 BT 结果；RQ2 在同一批票上比较两条规则；RQ3 把推翻一条规则的票交给另一条。
-- **第 4 段，发现。** 直接给数字：在 46 个模型、128,971 张票上，lottery 恰好 13 张，BT 找到 77 张；两组票没有一张重合，交换后都不起作用。
+- **第 1 段，背景。** Arena 排行榜用 BT 汇总用户的两两比较，被广泛用来判断哪个模型最好。
+- **第 2 段，BT 的两个已知问题。** 一是对删票脆弱：Huang 等人发现删 2 张票（共 57,477 张）就能换冠军。二是对两两比较的表达有限：BT 不保证把 Condorcet winner（对每个对手都领先的模型）排第一，也无法表达循环偏好（A 胜 B、B 胜 C、C 胜 A）。
+- **第 3 段，maximal lottery 和我们的问题。** Maximal lottery 解决了第二个问题：它保证给 Condorcet winner 100% 的概率，遇到循环时把概率分给循环里的模型。因此 Lanctot 等人提出用它评估模型，Khalaf 等人把它用到了 Arena。但它在第一个问题上表现如何，没人查过：这条理论性质更好的规则，对删票稳健吗？
+- **第 4 段，做法和三个 RQ。** 一句话各写一个：RQ1 复现 Huang 的 BT 结果并在新数据上更新；RQ2 在同一批票上比较两条规则；RQ3 把推翻一条规则的票交给另一条。
+- **第 5 段，发现。** 直接给数字：在 46 个模型、128,971 张票上，lottery 的冠军恰好 13 张被取代，BT 找到 77 张；两组票没有一张重合，交换后都不起作用。
+
+**措辞**：写“BT 不保证把 Condorcet winner 排第一，也无法表达循环偏好”，不写“BT 处理不了”。BT 在这两种情况下都能算出结果，只是结果不一定尊重两两对局。
+
 - **第 5 段，贡献（可用列表）。**
   - 一条不看胜负结果的选样规则，使 lottery 的每个输入都有实际比较支持。
   - Lottery 榜首的定义和判定标准，考虑了多个最优解。
   - Lottery 删票数的精确算法（下界加穷举）。
   - 同票交叉实验，揭示两条规则的脆弱性来源不同。
 
-**注意措辞**：不写“BT 处理不了循环或 Condorcet winner”。写“两条规则汇总证据的方式不同”。
 
 ## 2 Related work
 
@@ -76,19 +81,23 @@
 
 - **4.1 两条规则。**
   - BT：Arena 的加权 BT，胜负票记 2，平票双方各记 1。分数最高者为榜首。
-  - Maximal lottery：合并所有语言；margin =（胜 − 负）/（胜 + 负 + 2），平票不进分子分母；求一个概率分布，使面对最不利对手时的平均 margin 最大。最优解可能不唯一。榜首定义为概率最高的模型，这是本文为了比较而选的读法。
+  - Maximal lottery：合并所有语言；margin =（胜 − 负）/（胜 + 负 + 2），平票不进分子分母；求一个概率分布，使面对最不利对手时的平均 margin 最大。最优解可能不唯一。
   - 平票的处理就在这里各说一句，不单独成节。
-- **4.2 什么算改变。** 用一张小表或四句话：
+- **4.2 Lottery 的榜首怎么定。** 这是本文自己做的定义，要单独交代，三句话：
+  - Lottery 输出的是一组选择概率，不是一个冠军。为了和 BT 的 top-1 比较，我们把**概率最高的模型**定义为 lottery 的榜首。
+  - 因为最优 lottery 可能不止一个，所有判断都针对全部最优解：一个模型“可以是榜首”，指存在一个最优 lottery 让它的概率不低于任何其他模型（用线性规划检查）。
+  - 说明这是为比较而选的读法；概率是规则分配的选择权重，不是“该模型最强的概率”。Khalaf 等人用的是另一个概念 bipartisan set（至少在一个最优解里有正概率的模型），我们把它作为次要指标。
+- **4.3 什么算改变。** 用一张小表或四句话：
   - BT top-1：重新拟合后另一个模型分数严格更高。
   - BT top-5（仅 RQ1）：五个模型的成员变了。
-  - Lottery top-1：在每一个最优解里，原榜首的概率都严格低于某个模型。
-  - Bipartisan set：至少在一个最优解里有正概率的模型集合变了。
-- **4.3 找票与验证。**
+  - Lottery top-1：删票后，原榜首在**每一个**最优 lottery 里都不是概率最高的，连并列第一都做不到。
+  - Bipartisan set：这个集合的成员变了。它可能先于榜首被取代而发生，起预警作用。
+- **4.4 找票与验证。**
   - 先定义上界、下界、精确。所有票数都经过实际删除和重新计算。
   - BT：AMIP 排序，删前 n 张，重新拟合，二分找 n，对每个挑战者重复。上界。
   - Lottery，bipartisan set：冠军是 Condorcet winner、最小净胜为 d 时，门槛恰好是 d。
   - Lottery，top-1：至少 d + 1 张；之后逐级穷举，只在“当前最优解中有概率的模型所赢的票”上分支，得到精确值。
-- **4.4 交叉应用与 bootstrap。** 各两句。交叉应用：把每组票分别交给两条规则。Bootstrap：按 session 有放回抽样，模型名单固定，每次重跑 4.3 的搜索。
+- **4.5 交叉应用与 bootstrap。** 各两句。交叉应用：把每组票分别交给两条规则。Bootstrap：按 session 有放回抽样，模型名单固定，每次重跑 4.4 的搜索。
 
 **不写的内容**：贪心（主结果没用到）、代码细节。全文不设附录。
 
@@ -96,9 +105,11 @@
 
 **目的**：按 RQ 顺序给证据，每一小节一个结论句开头。
 
-- **5.1 RQ1：BT 的脆弱性在新数据上仍然存在。**
-  - 表 2：两份数据 × top-1 / top-5，四列：票数（2 / 3 和 62 / 20）、占总票数的百分比、删票前的分差、谁取代了谁。
-  - 旧数据复现了 Huang 的 2 张；新数据需要 62 张，仍只占 0.046%。
+- **5.1 RQ1：复现 Huang 等人的结果，并在新数据上更新。**
+  - 表 2 把 Huang 等人报告的数字和我们的并列：旧数据 top-1 他们是 2 张（0.003%），我们也是 2 张；top-5 他们是 3 张（0.005%，第五、六名互换），我们也是 3 张。两个数完全一致，说明我们的 BT 和 AMIP 实现可靠。
+  - 同一张表给出 2025 版数据的新结果：top-1 需要 62 张（0.046%），top-5 需要 20 张（0.015%）。四行都附占比和删票前的分差。
+  - 和 Huang 一样，这些数字是“找到并验证过的方案”，不是证明过的最少票数（他们原文也说明方法可能漏掉更小的方案）。
+  - 解释差别：总票数只差 2.4 倍，票数差 31 倍，百分比仍差 13 倍。原因是领先幅度，旧数据前两名只差 0.7 Elo，新数据差 26.2 Elo。结论：BT 的删票问题在新数据上仍然存在。
   - 解释差别：总票数只差 2.4 倍，票数差 31 倍，百分比仍差 13 倍。原因是领先幅度，旧数据前两名只差 0.7 Elo，新数据差 26.2 Elo。这句话顺带引出 RQ2：要比较规则，得在同一批票、同一个冠军上比。
 - **5.2 RQ2 的起点：两条规则选出同一个冠军。**
   - BT：Gemini 2.5 Pro 领先 Grok 4 共 29.0 Elo。
@@ -123,9 +134,10 @@
 
 **目的**：解释结果意味着什么，并老实说明边界。
 
-- **含义一：脆弱性不是 BT 独有的。** 两条规则都能被不到 0.1% 的票推翻。
-- **含义二：脆弱的方式不同。** Lottery 的门槛由最接近的一场对局决定，那场对局只有 36 张胜负票。BT 把所有对局合在一起，单场影响被稀释，但可以通过抹掉挑战者的败绩来推翻。
-- **含义三：对选择排名方法的启发。** 比较排名方法时，对删票的稳健性应当是一条评价标准；选择只看两两对局的规则时，每一对的票数是否充足尤其重要。
+- **核心解释：理论优点正是脆弱的来源。** Maximal lottery 之所以被认为更好，是因为它直接读每一场两两对局：Gemini 对所有对手都领先，所以拿 100%。也正因为如此，最接近的那一场对局决定了门槛，而 Gemini 对 Grok 只有 36 张胜负票。
+- **循环确实在起作用。** 删 9 张后 Grok 赢了 Gemini，但 Grok 自己输给 ChatGPT-4o 和 DeepSeek R1，形成循环，所以 Gemini 仍是第一。Lottery 在按设计处理循环，这解释了为什么是 13 张而不是 9 张；但 13 张仍然只占 0.010%。
+- **BT 的脆弱是另一种。** BT 把所有对局合在一起，那 13 张票几乎不起作用；它是在挑战者的其他败绩被删掉时倒下的。所以两组票互不通用。
+- **对选择排名方法的启发。** 一条规则能尊重 Condorcet winner、能表达循环，不代表它对删票稳健。评价排名方法时两方面都要看。
 - **局限**（四条，各一句）：
   - BT 的票数是上界，没有下界。
   - 选样规则只要求每对至少一张票，没有要求票数充足。
@@ -134,9 +146,9 @@
 
 ## 7 Conclusion
 
-**目的**：回答标题的问题“How sensitive are top LLM rankings to vote removal?”，不重复罗列结果。四层，每层一两句。
+**目的**：回答 Introduction 提出的问题“这条理论性质更好的规则对删票稳健吗”，不重复罗列结果。四层，每层一两句。
 
-1. **回答标题的问题。** 非常敏感，而且两条规则都是：BT 和 maximal lottery 的冠军都能被不到 0.1% 的票推翻。
+1. **回答问题。** Maximal lottery 能正确处理 Condorcet winner 和循环，但这不代表它对删票稳健：它的冠军恰好 13 张票就被取代，BT 的冠军我们找到 77 张，都不到数据的 0.1%。
 2. **每个 RQ 一句证据。**
    - RQ1：BT 的脆弱性在 2025 版数据上仍然存在（62 张，0.046%）。
    - RQ2：同一批票上，lottery 的冠军恰好 13 张被取代，我们给 BT 找到的是 77 张。
@@ -146,9 +158,9 @@
 
 英文草稿：
 
-> Top LLM rankings are highly sensitive to vote removal under both Bradley–Terry and the maximal lottery: under either rule, removing under 0.1% of the votes displaces the leader. BT’s fragility recurs on the 2025 release. On shared votes the lottery leader falls to exactly 13 deletions and the BT leader to 77, and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
+> The maximal lottery respects Condorcet winners and represents cycles, which Bradley–Terry does not, but this does not make it robust to vote removal: under either rule, removing under 0.1% of the votes displaces the leader. BT’s fragility recurs on the 2025 release. On shared votes the lottery leader falls to exactly 13 deletions and the BT leader to 77, and neither set of votes moves the other rule. Robustness to vote removal should therefore be a criterion when a ranking method is chosen or evaluated. We studied deletions only; robustness to added and flipped votes is left to future work.
 
 ## 已定的安排
 
 - Limitations 并入 Discussion，不单独成节。
-- 穷举搜索属于方法解释，写在 Methods 4.3，不放附录，不写公式。两句话：逐级增加允许的删票数，搜索能取代原冠军的组合；每一步只需考虑当前最优 lottery 中有正概率的模型所赢的票，因为删除其他票不会使该 lottery 失效，所以搜索不会漏，第一个找到的方案就是最少的。实现见 `search.py` 的 `_smaller_witness`，测试里有和逐一穷举的对比。
+- 穷举搜索属于方法解释，写在 Methods 4.4，不放附录，不写公式。两句话：逐级增加允许的删票数，搜索能取代原冠军的组合；每一步只需考虑当前最优 lottery 中有正概率的模型所赢的票，因为删除其他票不会使该 lottery 失效，所以搜索不会漏，第一个找到的方案就是最少的。实现见 `search.py` 的 `_smaller_witness`，测试里有和逐一穷举的对比。
