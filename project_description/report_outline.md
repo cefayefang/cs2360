@@ -107,7 +107,6 @@
 - **5.3 RQ2：推翻冠军需要多少票。**
   - 表 3：BT 77（上界，0.060%）、lottery 13（精确，0.010%）、bipartisan set 8（精确）。
   - 用三句话讲 13 是怎么来的，不单独配表（数字出处是 `lottery_stages.csv`，篇幅有富余可放附录）：删 9 张“Gemini 赢 Grok”后，Grok 以 14 : 13 领先，但 Gemini 仍以 64% 排第一，因为 Grok 自己输给 ChatGPT-4o 和 DeepSeek R1；再删 4 张“ChatGPT-4o 赢 Grok”才取代 Gemini，共 13 张；只允许删 Gemini 对 Grok 的票则需要 15 张。
-  - Lottery 的三个台阶：8 张打平，Grok 进入集合；9 张 Grok 领先但 Gemini 仍是第一（因为 Grok 输给 ChatGPT-4o 和 DeepSeek，形成循环）；13 张才取代，其中 4 张是“ChatGPT-4o 赢 Grok”。
   - 一句提醒：77 是上界、13 是精确值，比值不能当作稳定性之比。
 - **5.4 RQ3：两组票互不通用。（全文的核心）**
   - 图 1：左边 BT 领先的 Elo，右边 lottery 概率，四种状态（不删、8 张、13 张、77 张）。
