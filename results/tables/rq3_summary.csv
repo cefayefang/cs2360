@@ -1,6 +1,0 @@
-rule,votes_dropped,cells,model_pairs,tie_votes,non_english_share,languages
-BT,195,7,7,0,n/a (pooled),pooled 195
-Maximal lottery,10,1,1,0,n/a (pooled),pooled 10
-"Robust, ρ = 0",6,2,1,0,100%,"Chinese 3, Russian 3"
-"Robust, ρ = 0.4",3,1,1,0,100%,Chinese 3
-"Robust, ρ = 1",2,1,1,0,100%,Russian 2

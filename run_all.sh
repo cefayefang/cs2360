@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# Reproduce everything: searches -> results/raw, then notebooks -> results/tables and results/figures.
+# Reproduce every result. Usage:
+#   ./run_all.sh              tests, cohort, RQ1, RQ2 + RQ3 (about a minute)
+#   ./run_all.sh bootstrap    200-replicate session bootstrap (slow)
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=.venv/bin/python
-
-$PY -m pytest -q tests
-$PY -m votedrop.experiments "$@"          # all parts by default: rq1 main baseline full
-if [ "${SKIP_BOOTSTRAP:-0}" != "1" ]; then
-  $PY -m votedrop.bootstrap               # 700 resamples, about 70 minutes on 8 cores
-fi
-
-for b in notebooks/_build/make_0*.py; do $PY "$b"; done
-for nb in notebooks/0*.ipynb; do
-  .venv/bin/jupyter nbconvert --to notebook --execute --inplace \
-      --ExecutePreprocessor.kernel_name=votedrop "$nb"
-done
+case "${1:-main}" in
+    main) "$PY" -m pytest -q && "$PY" -m votedrop.experiments cohort rq1 main ;;
+    bootstrap) shift; "$PY" -m votedrop.bootstrap "$@" ;;
+    *) echo "Usage: $0 [main | bootstrap [--replicates N] [--workers N]]" >&2; exit 2 ;;
+esac

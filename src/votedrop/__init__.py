@@ -1,1 +1,1 @@
-"""Vote-dropping robustness of BT, maximal lotteries and robust lotteries."""
+"""How sensitive are Arena leaderboard winners to vote deletion? BT versus maximal lotteries."""

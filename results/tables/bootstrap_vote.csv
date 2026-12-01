@@ -1,6 +1,0 @@
-rule,original,median,p2_5,p97_5,min,max,same_top_model,top_is_condorcet_winner,count_is_exact,lower_bound_median
-BT,195,185.5,114,265,80,294,1,,,
-Maximal lottery,10,6,1,19.525,1,28,0.71,0.538,0.464,2
-"Robust lottery, ρ = 0",6,4,1,18,1,27,0.73,0.578,0.562,2
-"Robust lottery, ρ = 0.4",3,2,1,9,1,25,0.786,0.002,0.512,2
-"Robust lottery, ρ = 1",2,1,1,5.525,1,14,0.614,0,0.772,1

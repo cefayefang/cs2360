@@ -1,0 +1,4 @@
+rule,replicates,with_a_count,ambiguous_baseline,exact_counts,same_leader_as_original,p2_5,median,p97_5,minimum,maximum,original_sample
+BT,200,200,0,0,200,30.9,76,120.1,16,132,77
+Maximal lottery,200,196,4,153,170,1,8,19,1,22,13
+Replicates where BT needed more votes than the lottery,196,196,,,,,,,,,

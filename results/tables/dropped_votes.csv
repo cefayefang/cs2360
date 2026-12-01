@@ -1,0 +1,18 @@
+deletion,winner,loser,tie,votes_removed,wins_before,losses_before,ties_before
+BT top-1,llama-4-maverick-17b-128e-instruct,grok-4-0709,False,10,10,27,7
+BT top-1,o3-mini,grok-4-0709,False,10,10,17,10
+BT top-1,claude-3-5-sonnet-20241022,grok-4-0709,False,9,9,26,5
+BT top-1,gemma-3n-e4b-it,grok-4-0709,False,8,8,20,7
+BT top-1,mistral-small-3.1-24b-instruct-2503,grok-4-0709,False,6,6,19,5
+BT top-1,claude-3-7-sonnet-20250219,grok-4-0709,False,6,6,28,8
+BT top-1,claude-3-7-sonnet-20250219-thinking-32k,grok-4-0709,False,5,5,21,5
+BT top-1,amazon-nova-experimental-chat-05-14,grok-4-0709,False,5,5,14,8
+BT top-1,amazon.nova-pro-v1:0,grok-4-0709,False,4,4,15,4
+BT top-1,llama-3.3-70b-instruct,grok-4-0709,False,4,4,19,2
+BT top-1,magistral-medium-2506,grok-4-0709,False,3,3,7,5
+BT top-1,claude-3-5-haiku-20241022,grok-4-0709,False,3,3,26,10
+BT top-1,llama-4-scout-17b-16e-instruct,grok-4-0709,False,3,3,26,6
+BT top-1,claude-sonnet-4-20250514,grok-4-0709,False,1,5,19,12
+Lottery top-1,gemini-2.5-pro,grok-4-0709,False,9,22,14,16
+Lottery top-1,chatgpt-4o-latest-20250326,grok-4-0709,False,4,10,5,11
+Bipartisan set,gemini-2.5-pro,grok-4-0709,False,8,22,14,16

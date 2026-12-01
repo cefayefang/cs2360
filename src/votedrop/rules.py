@@ -1,233 +1,134 @@
-"""The three ranking rules, each computed from a VoteTable.
+"""The two ranking rules, each computed from a VoteTable.
 
-BT               -> a score per model (Arena's weighted Bradley-Terry)
-Maximal lottery  -> a probability over models (Fishburn 1984)
-Robust lottery   -> a probability over models (Khalaf et al. 2026, Theorem 17)
+Bradley-Terry (BT)  -> one score per model; the highest score is the leader.
+Maximal lottery     -> probabilities over models; the model with the highest
+                       probability is the leader.
 
-Margins, smoothing, tie handling and group shares follow Khalaf et al.'s
-released code (lmarena.ipynb), which we checked line by line:
-  * margins use decided votes only:  M_ij = (w_ij - w_ji) / (n_ij + 2*eta)
-  * group shares w0 count every vote, ties included
+A maximal lottery need not be unique, so every lottery question here is asked
+about ALL optimal lotteries, never about the one a solver happens to return.
 """
 
 from __future__ import annotations
 
 import numpy as np
 from scipy.optimize import linprog
+from scipy.sparse.csgraph import connected_components
 from scipy.special import expit
 
 from .data import VoteTable
 
-ETA = 1.0  # Laplace smoothing constant in Khalaf et al.
+TOL = 1e-7
 
 
 # --------------------------------------------------------------------------
-# Margins
+# Maximal lottery
 # --------------------------------------------------------------------------
-def margin_matrix(wins: np.ndarray, eta: float = ETA, normalize: bool = True) -> np.ndarray:
-    """Majority margin matrix from a (m, m) win-count matrix.
+def margin_matrix(wins: np.ndarray) -> np.ndarray:
+    """M[i, j] = (w_ij - w_ji) / (w_ij + w_ji + 2).
 
-    normalize=True  : Khalaf et al.   M_ij = (w_ij - w_ji) / (n_ij + 2*eta), 0 if n_ij = 0
-    normalize=False : Lanctot et al.  M_ij = w_ij - w_ji  (raw vote lead)
+    Only votes that picked a winner enter. The +2 is Laplace smoothing (one
+    virtual win each way), as in Khalaf et al. A pair with no decided vote gets 0.
     """
     w = wins.astype(float)
-    diff = w - w.T
-    if not normalize:
-        return diff
-    n = w + w.T
-    with np.errstate(divide="ignore", invalid="ignore"):
-        M = np.where(n > 0, diff / (n + 2.0 * eta), 0.0)
-    return M
+    return (w - w.T) / (w + w.T + 2.0)
 
 
-def group_margins(table: VoteTable, eta: float = ETA) -> np.ndarray:
-    """Stack of per-group margin matrices, shape (K, m, m)."""
-    return np.stack([margin_matrix(table.wins[g], eta) for g in range(len(table.groups))])
+def _face_lp(M: np.ndarray, c: np.ndarray, extra_A: np.ndarray | None = None):
+    """Minimise c.x over the optimal lotteries {p >= 0, sum p = 1, p^T M >= 0}.
+
+    `extra_A` adds rows  extra_A @ x <= 0  and may use one extra free variable
+    placed after p (then c and extra_A have m + 1 columns).
+    """
+    m = M.shape[0]
+    n = len(c)
+    A = np.zeros((m, n))
+    A[:, :m] = -M.T
+    if extra_A is not None:
+        A = np.vstack([A, extra_A])
+    A_eq = np.zeros((1, n))
+    A_eq[0, :m] = 1.0
+    bounds = [(0, None)] * m + [(None, None)] * (n - m)
+    res = linprog(c, A_ub=A, b_ub=np.zeros(len(A)), A_eq=A_eq, b_eq=[1.0], bounds=bounds, method="highs")
+    if not res.success:
+        raise RuntimeError(f"lottery LP failed: {res.message}")
+    return res
 
 
-def group_shares(table: VoteTable) -> np.ndarray:
-    """w0: each group's share of all votes (ties included, as in Khalaf et al.)."""
-    sizes = table.group_sizes(decided_only=False).astype(float)
-    return sizes / sizes.sum()
-
-
-# --------------------------------------------------------------------------
-# Lotteries
-# --------------------------------------------------------------------------
-def _clean(p: np.ndarray, tol: float = 1e-9) -> np.ndarray:
-    p = np.where(p < tol, 0.0, p)
+def maximal_lottery(M: np.ndarray) -> np.ndarray:
+    """One optimal lottery (the solver's choice). Use the functions below for claims about all of them."""
+    p = _face_lp(M, np.zeros(M.shape[0])).x
+    p = np.where(p < 1e-9, 0.0, p)
     return p / p.sum()
 
 
-def maximal_lottery(M: np.ndarray) -> tuple[np.ndarray, float]:
-    """Solve  max_p min_j (p^T M)_j  over the simplex.  Returns (p, value); value is 0 in theory."""
+def weight_range(M: np.ndarray, i: int) -> tuple[float, float]:
+    """Smallest and largest probability model i receives across all optimal lotteries."""
+    e = np.zeros(M.shape[0])
+    e[i] = 1.0
+    return float(_face_lp(M, e).fun), float(-_face_lp(M, -e).fun)
+
+
+def bipartisan_set(M: np.ndarray) -> list[int]:
+    """Models with positive probability in at least one optimal lottery (Khalaf et al., Def. 3)."""
+    return [i for i in range(M.shape[0]) if weight_range(M, i)[1] > TOL]
+
+
+def best_lead(M: np.ndarray, i: int, return_lottery: bool = False):
+    """max over optimal lotteries of  p_i - max_{j != i} p_j.
+
+    >= 0 : some optimal lottery puts i first (alone or tied).
+    <  0 : in EVERY optimal lottery another model has strictly more probability.
+    """
     m = M.shape[0]
-    # variables: p_1..p_m, t ; maximise t  s.t.  t - (p^T M)_j <= 0 for all j
     c = np.zeros(m + 1)
-    c[-1] = -1.0
-    A_ub = np.hstack([-M.T, np.ones((m, 1))])
-    b_ub = np.zeros(m)
-    A_eq = np.hstack([np.ones((1, m)), np.zeros((1, 1))])
-    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1.0],
-                  bounds=[(0, None)] * m + [(None, None)], method="highs")
-    if not res.success:
-        raise RuntimeError(f"maximal lottery LP failed: {res.message}")
-    return _clean(res.x[:m]), float(res.x[-1])
+    c[-1] = -1.0                                   # maximise s
+    rows = np.zeros((m - 1, m + 1))                # s - p_i + p_j <= 0
+    others = [j for j in range(m) if j != i]
+    rows[np.arange(m - 1), others] = 1.0
+    rows[:, i] = -1.0
+    rows[:, -1] = 1.0
+    res = _face_lp(M, c, rows)
+    return (float(-res.fun), res.x[:m]) if return_lottery else float(-res.fun)
 
 
-def robust_lp(M_stack: np.ndarray, w0: np.ndarray, rho: float):
-    """LP of Khalaf et al., Theorem 17, as matrices for scipy.linprog.
-
-    Variables, in order: p (m), t (1), mu (m), lam (m), gamma (m*K).  Maximise t.
-    Returns (c, A_ub, b_ub, A_eq, b_eq, bounds, index_of_t).
-    """
-    K, m, _ = M_stack.shape
-    n_var = 3 * m + 1 + m * K
-    it, imu, ilam, igam = m, m + 1, 2 * m + 1, 3 * m + 1
-    n_rows = m + 3 * m * K
-    A = np.zeros((n_rows, n_var))
-    a_idx = np.arange(m)
-    # t - mu_a + 2 rho lam_a - sum_k w0_k gamma_ak <= 0
-    A[a_idx, it] = 1.0
-    A[a_idx, imu + a_idx] = -1.0
-    A[a_idx, ilam + a_idx] = 2.0 * rho
-    for k in range(K):
-        A[a_idx, igam + a_idx * K + k] = -w0[k]
-    r = m
-    for k in range(K):
-        g = igam + a_idx * K + k
-        # mu_a + gamma_ak - p^T M^(k)[:, a] <= 0
-        A[r + a_idx, imu + a_idx] = 1.0
-        A[r + a_idx, g] = 1.0
-        A[r:r + m, 0:m] = -M_stack[k].T
-        r += m
-        # gamma_ak - lam_a <= 0
-        A[r + a_idx, g] = 1.0
-        A[r + a_idx, ilam + a_idx] = -1.0
-        r += m
-        # -gamma_ak - lam_a <= 0
-        A[r + a_idx, g] = -1.0
-        A[r + a_idx, ilam + a_idx] = -1.0
-        r += m
-    c = np.zeros(n_var)
-    c[it] = -1.0
-    A_eq = np.zeros((1, n_var))
-    A_eq[0, 0:m] = 1.0
-    bounds = ([(0, None)] * m + [(None, None)] + [(None, None)] * m
-              + [(0, None)] * m + [(None, None)] * (m * K))
-    return c, A, np.zeros(n_rows), A_eq, np.array([1.0]), bounds, it
-
-
-def robust_lottery(M_stack: np.ndarray, w0: np.ndarray, rho: float) -> tuple[np.ndarray, float]:
-    """Distributionally robust lottery (Khalaf et al., Theorem 17).
-
-    max_p  min_{w : TV(w, w0) <= rho}  min_j  sum_k w_k (p^T M^(k))_j
-    """
-    m = M_stack.shape[1]
-    c, A, b, A_eq, b_eq, bounds, it = robust_lp(M_stack, w0, rho)
-    res = linprog(c, A_ub=A, b_ub=b, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
-    if not res.success:
-        raise RuntimeError(f"robust lottery LP failed: {res.message}")
-    return _clean(res.x[:m]), float(res.x[it])
-
-
-def worst_case_lottery(M_stack: np.ndarray) -> tuple[np.ndarray, float]:
-    """rho = 1: every mixture is allowed, so maximise  min_{k, j} (p^T M^(k))_j  directly."""
-    K, m, _ = M_stack.shape
-    A = np.vstack([np.hstack([-M_stack[k].T, np.ones((m, 1))]) for k in range(K)])
-    c = np.zeros(m + 1)
-    c[-1] = -1.0
-    A_eq = np.hstack([np.ones((1, m)), np.zeros((1, 1))])
-    res = linprog(c, A_ub=A, b_ub=np.zeros(K * m), A_eq=A_eq, b_eq=[1.0],
-                  bounds=[(0, None)] * m + [(None, None)], method="highs")
-    if not res.success:
-        raise RuntimeError(f"worst-case lottery LP failed: {res.message}")
-    return _clean(res.x[:m]), float(res.x[-1])
-
-
-def solve_lottery(M_stack: np.ndarray, w0: np.ndarray, rho: float) -> tuple[np.ndarray, float]:
-    """Robust lottery with fast paths: rho = 0 (or one group) and rho = 1 reduce to small LPs."""
-    if M_stack.shape[0] == 1 or rho <= 0:
-        return maximal_lottery(np.tensordot(w0, M_stack, axes=1))
-    if rho >= 1:
-        return worst_case_lottery(M_stack)
-    return robust_lottery(M_stack, w0, rho)
-
-
-def lottery(table: VoteTable, rho: float | None = None, eta: float = ETA) -> np.ndarray:
-    """Convenience wrapper.
-
-    rho=None : maximal lottery on pooled votes (all groups merged, then margins).
-    rho>=0   : robust lottery on the table's groups (per-group margins, mixed by w0).
-    """
-    if rho is None:
-        return maximal_lottery(margin_matrix(table.wins.sum(0), eta))[0]
-    return robust_lottery(group_margins(table, eta), group_shares(table), rho)[0]
+def possible_leaders(M: np.ndarray) -> list[int]:
+    """Models that are first (alone or tied) in at least one optimal lottery."""
+    cw = condorcet_winner(M)
+    if cw is not None:
+        return [cw]
+    return [i for i in range(M.shape[0]) if best_lead(M, i) >= -TOL]
 
 
 def condorcet_winner(M: np.ndarray) -> int | None:
-    """Index of the model with a strictly positive margin against every other model, or None."""
-    m = M.shape[0]
-    off = ~np.eye(m, dtype=bool)
-    ok = np.all((M > 0) | ~off, axis=1)
-    idx = np.flatnonzero(ok)
+    """The model with a strictly positive margin against every other model, or None."""
+    off = ~np.eye(M.shape[0], dtype=bool)
+    idx = np.flatnonzero(np.all((M > 0) | ~off, axis=1))
     return int(idx[0]) if len(idx) == 1 else None
-
-
-def iterative_lotteries(M: np.ndarray, tol: float = 1e-9) -> list[list[int]]:
-    """Iterative maximal lotteries (Lanctot et al. 2023): solve, remove the support, repeat.
-
-    Returns tiers of model indices, best tier first.
-    """
-    remaining = list(range(M.shape[0]))
-    tiers = []
-    while remaining:
-        sub = M[np.ix_(remaining, remaining)]
-        if len(remaining) == 1:
-            tiers.append(remaining[:]); break
-        p, _ = maximal_lottery(sub)
-        support = [remaining[i] for i in np.flatnonzero(p > tol)]
-        tiers.append(support)
-        remaining = [r for r in remaining if r not in support]
-    return tiers
-
-
-def top_k_from_tiers(tiers: list[list[int]], k: int) -> set[int]:
-    """Every model in the tiers that cover the first k places."""
-    out: set[int] = set()
-    for tier in tiers:
-        if len(out) >= k:
-            break
-        out |= set(tier)
-    return out
 
 
 # --------------------------------------------------------------------------
 # Bradley-Terry
 # --------------------------------------------------------------------------
-def bt_weights(table: VoteTable, use_ties: bool = True) -> np.ndarray:
-    """Effective win matrix for Arena's weighted BT, pooled over groups.
+def bt_weights(wins: np.ndarray, ties: np.ndarray) -> np.ndarray:
+    """Arena's weighted BT: a decided vote counts 2 for the winner, a tie counts 1 each way."""
+    return 2.0 * wins + ties
 
-    Arena counts each decided vote twice and each tie as one win plus one loss.
-    With use_ties=False ties are dropped and decided votes count once.
-    """
-    wins = table.wins.sum(0).astype(float)
-    if not use_ties:
-        return wins
-    return 2.0 * wins + table.ties.sum(0).astype(float)
+
+def bt_connected(W: np.ndarray) -> bool:
+    """Finite BT scores exist only if every model can reach every other along 'beat' edges."""
+    return connected_components(W > 0, directed=True, connection="strong")[0] == 1
 
 
 def fit_bt(W: np.ndarray, theta0: np.ndarray | None = None, max_iter: int = 200, tol: float = 1e-10) -> np.ndarray:
-    """Maximum-likelihood BT scores from an effective win matrix W (W_ij = weight of i beating j).
+    """Maximum-likelihood BT scores from W (W[i, j] = weight of i beating j), mean fixed at 0.
 
-    Newton's method on  sum_ij W_ij log sigmoid(theta_i - theta_j),  with the mean score fixed at 0.
+    Newton's method on  sum_ij W_ij log sigmoid(theta_i - theta_j).
     """
     m = W.shape[0]
     N = W + W.T
     theta = np.zeros(m) if theta0 is None else theta0.astype(float).copy()
     for _ in range(max_iter):
-        d = theta[:, None] - theta[None, :]
-        s = expit(d)
+        s = expit(theta[:, None] - theta[None, :])
         grad = (W - N * s).sum(1)
         h = N * s * (1.0 - s)
         H = np.diag(h.sum(1)) - h           # negative Hessian (a graph Laplacian, singular along 1)
@@ -239,8 +140,16 @@ def fit_bt(W: np.ndarray, theta0: np.ndarray | None = None, max_iter: int = 200,
     return theta
 
 
-def bt_scores(table: VoteTable, use_ties: bool = True) -> np.ndarray:
-    return fit_bt(bt_weights(table, use_ties))
+def bt_scores(table: VoteTable) -> np.ndarray | None:
+    """BT scores, or None when the votes do not pin down finite scores."""
+    W = bt_weights(table.wins, table.ties)
+    if not bt_connected(W):
+        return None
+    theta = fit_bt(W)
+    grad = (W - (W + W.T) * expit(theta[:, None] - theta[None, :])).sum(1)
+    if not np.all(np.isfinite(theta)) or np.max(np.abs(grad)) > 1e-6:
+        raise RuntimeError("BT fit did not converge")
+    return theta
 
 
 def to_elo(theta: np.ndarray) -> np.ndarray:

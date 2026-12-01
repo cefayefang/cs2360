@@ -1,0 +1,5 @@
+votes,bt_top,bt_lead_of_original_leader_elo,lottery_possible_leaders,lottery_leader_weight_min,lottery_leader_weight_max,bipartisan_set
+Original votes,gemini-2.5-pro,28.9999,gemini-2.5-pro,1,1,gemini-2.5-pro
+Remove the 8 set-change votes,gemini-2.5-pro,26.8604,gemini-2.5-pro,0.691794,1,"gemini-2.5-pro, grok-4-0709"
+Remove the 13 lottery votes,gemini-2.5-pro,25.535,grok-4-0709,0.327848,0.327848,"deepseek-r1-0528, gemini-2.5-pro, grok-4-0709"
+Remove the 77 BT votes,grok-4-0709,-0.128724,gemini-2.5-pro,1,1,gemini-2.5-pro

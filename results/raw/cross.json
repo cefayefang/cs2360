@@ -1,0 +1,118 @@
+{
+ "bt_leader": "gemini-2.5-pro",
+ "lottery_leader": "gemini-2.5-pro",
+ "states": {
+  "Original votes": {
+   "bt_top": "gemini-2.5-pro",
+   "bt_lead_elo": 28.999930738553985,
+   "bt_top5": [
+    "gemini-2.5-pro",
+    "grok-4-0709",
+    "o3-2025-04-16",
+    "chatgpt-4o-latest-20250326",
+    "deepseek-r1-0528"
+   ],
+   "lottery_possible_leaders": [
+    "gemini-2.5-pro"
+   ],
+   "lottery_best_lead": 1.0,
+   "lottery_leader_weight": [
+    1.0,
+    1.0
+   ],
+   "bipartisan_set": {
+    "gemini-2.5-pro": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "Remove the 8 set-change votes": {
+   "bt_top": "gemini-2.5-pro",
+   "bt_lead_elo": 26.860380789544024,
+   "bt_top5": [
+    "gemini-2.5-pro",
+    "grok-4-0709",
+    "o3-2025-04-16",
+    "chatgpt-4o-latest-20250326",
+    "deepseek-r1-0528"
+   ],
+   "lottery_possible_leaders": [
+    "gemini-2.5-pro"
+   ],
+   "lottery_best_lead": 1.0,
+   "lottery_leader_weight": [
+    0.6917938931297709,
+    1.0
+   ],
+   "bipartisan_set": {
+    "gemini-2.5-pro": [
+     0.6917938931297709,
+     1.0
+    ],
+    "grok-4-0709": [
+     0.0,
+     0.308206106870229
+    ]
+   }
+  },
+  "Remove the 13 lottery votes": {
+   "bt_top": "gemini-2.5-pro",
+   "bt_lead_elo": 25.535046861216415,
+   "bt_top5": [
+    "gemini-2.5-pro",
+    "grok-4-0709",
+    "o3-2025-04-16",
+    "chatgpt-4o-latest-20250326",
+    "deepseek-r1-0528"
+   ],
+   "lottery_possible_leaders": [
+    "grok-4-0709"
+   ],
+   "lottery_best_lead": -0.21994848311390147,
+   "lottery_leader_weight": [
+    0.32784773898111047,
+    0.3278477389811106
+   ],
+   "bipartisan_set": {
+    "deepseek-r1-0528": [
+     0.1243560389238695,
+     0.1243560389238695
+    ],
+    "gemini-2.5-pro": [
+     0.32784773898111047,
+     0.3278477389811106
+    ],
+    "grok-4-0709": [
+     0.5477962220950201,
+     0.54779622209502
+    ]
+   }
+  },
+  "Remove the 77 BT votes": {
+   "bt_top": "grok-4-0709",
+   "bt_lead_elo": -0.12872415983770225,
+   "bt_top5": [
+    "grok-4-0709",
+    "gemini-2.5-pro",
+    "o3-2025-04-16",
+    "chatgpt-4o-latest-20250326",
+    "deepseek-r1-0528"
+   ],
+   "lottery_possible_leaders": [
+    "gemini-2.5-pro"
+   ],
+   "lottery_best_lead": 1.0,
+   "lottery_leader_weight": [
+    1.0,
+    1.0
+   ],
+   "bipartisan_set": {
+    "gemini-2.5-pro": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ }
+}

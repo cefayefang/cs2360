@@ -1,7 +1,0 @@
-rule,drop_count,bound,percent_of_votes,before,after,search
-BT,26,upper bound,0.0701,"gemini-2.5-pro, o3, deepseek-r1, chatgpt-4o, llama-4-maverick-exp","gemini-2.5-pro, o3, deepseek-r1, chatgpt-4o, gemini-2.5-flash",AMIP + refit
-BT (no ties),17,upper bound,0.0629,"gemini-2.5-pro, deepseek-r1, o3, chatgpt-4o, llama-4-maverick-exp","gemini-2.5-pro, deepseek-r1, o3, chatgpt-4o, gemini-2.5-flash",AMIP + refit
-Maximal lottery,4,between 2 and 4,0.0108,"chatgpt-4o, deepseek-r1, deepseek-v3, gemini-2.5-pro, llama-4-maverick-exp, o3, qwen3-235b","chatgpt-4o, deepseek-r1, gemini-2.5-pro, gpt-4.1-mini, o3, qwen3-235b",single-cell scan
-"Robust lottery, ρ = 0",2,exact,0.0054,"chatgpt-4o, deepseek-r1, deepseek-v3, gemini-2.5-pro, llama-4-maverick-exp, o3, qwen3-235b","chatgpt-4o, deepseek-r1, gemini-2.5-pro, o3, qwen3-235b",single-cell scan
-"Robust lottery, ρ = 0.4",1,exact,0.0027,"chatgpt-4o, deepseek-r1, gemini-2.5-pro, llama-4-maverick-exp, o3, o4-mini","chatgpt-4o, deepseek-r1, gemini-2.5-pro, llama-4-maverick-exp, o3",single-cell scan
-"Robust lottery, ρ = 1",1,exact,0.0027,"deepseek-r1, gemini-2.5-pro, llama-4-maverick-exp, o3, qwen3-235b","chatgpt-4o, deepseek-r1, gemini-2.5-flash, gemini-2.5-pro, gemma-3-27b-it, llama-4-maverick-exp, o3, o4-mini, qwen3-235b",single-cell scan

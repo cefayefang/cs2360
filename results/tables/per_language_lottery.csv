@@ -1,5 +1,0 @@
-language,condorcet_winner,lottery
-English,gemini-2.5-pro,gemini-2.5-pro 1.00
-Polish,none,"gemini-2.5-pro 0.81, o3 0.10, deepseek-r1 0.08"
-Russian,none,"qwen3-235b 0.31, gemini-2.5-flash 0.26, o3 0.18, llama-4-maverick-exp 0.13, claude-opus-4-thinking-16k 0.06, deepseek-r1 0.04, chatgpt-4o 0.02"
-Chinese,none,"o3 0.46, gemini-2.5-pro 0.33, llama-4-maverick-exp 0.21"

@@ -1,9 +1,0 @@
-model,bt_with_ties,bt_no_ties
-gemini-2.5-pro,1123.8,1170
-gemini-2.5-pro-preview-03-25,1097.6,1137.8
-grok-4-0709,1093,1128.2
-o3-2025-04-16,1079.1,1106.7
-chatgpt-4o-latest-20250326,1077.8,1107.4
-gemini-2.5-pro-preview-05-06,1074.5,1102.8
-deepseek-r1-0528,1074.2,1102.7
-grok-3-preview-02-24,1071,1097.8

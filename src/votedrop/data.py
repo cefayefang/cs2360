@@ -1,7 +1,7 @@
-"""Load the Arena votes and build the vote tables every rule works from.
+"""Load the Arena votes, build vote-count tables, and select the RQ2 cohort.
 
-The raw dataset is 1.6 GB because each row carries the full conversations.
-We only need who played whom, who won, and the language, so `download_votes`
+The raw 140k dataset is 1.6 GB because each row carries the full conversations.
+We only need who played whom, who won, and the session, so `download_votes`
 reads just those columns over HTTP and stores a small local parquet file.
 """
 
@@ -12,29 +12,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATASET = "lmarena-ai/arena-human-preference-140k"
-N_SHARDS = 7
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
-VOTES_PATH = DATA_DIR / "votes_140k.parquet"
 
-# `winner` values in the raw data.
+DATASET = "lmarena-ai/arena-human-preference-140k"
+N_SHARDS = 7
+VOTES_PATH = DATA_DIR / "votes_140k.parquet"
+VOTES_55K_PATH = DATA_DIR / "votes_55k.parquet"
+VOTES_55K_URL = "https://huggingface.co/datasets/lmarena-ai/arena-human-preference-55k/resolve/main/train.csv"
+
+# `winner` values in the raw data. Both tie labels are treated as a tie vote.
 DECIDED = ("model_a", "model_b")
 TIES = ("tie", "both_bad")
-
-# Khalaf et al. (2026), Table B.2: the four most frequent prompt languages.
-KHALAF_LANGUAGES = ("en", "pl", "ru", "zh")
-
-# Khalaf et al. (2026), Table B.1: the 23 models, as named in their released code.
-KHALAF_MODELS = [
-    "chatgpt-4o-latest-20250326", "claude-3-5-haiku-20241022", "claude-3-5-sonnet-20241022",
-    "claude-3-7-sonnet-20250219", "claude-3-7-sonnet-20250219-thinking-32k", "claude-opus-4-20250514",
-    "claude-opus-4-20250514-thinking-16k", "claude-sonnet-4-20250514", "claude-sonnet-4-20250514-thinking-32k",
-    "deepseek-r1-0528", "deepseek-v3-0324", "gemini-2.0-flash-001", "gemini-2.5-flash", "gemini-2.5-pro",
-    "gemma-3-27b-it", "gpt-4.1-mini-2025-04-14", "llama-4-maverick-03-26-experimental",
-    "llama-4-maverick-17b-128e-instruct", "mistral-medium-2505", "o3-2025-04-16", "o4-mini-2025-04-16",
-    "qwen3-235b-a22b-no-thinking", "qwen3-30b-a3b",
-]
 
 LIGHT_COLUMNS = (
     "id, model_a, model_b, winner, language, is_code, timestamp, "
@@ -43,7 +32,7 @@ LIGHT_COLUMNS = (
 
 
 def download_votes(path: Path = VOTES_PATH, force: bool = False) -> Path:
-    """Fetch the vote-level columns of the 140k release into one parquet file."""
+    """Fetch the vote-level columns of the 2025 (140k) release into one parquet file."""
     import duckdb
 
     path = Path(path)
@@ -64,10 +53,6 @@ def download_votes(path: Path = VOTES_PATH, force: bool = False) -> Path:
     )
     con.close()
     return path
-
-
-VOTES_55K_PATH = DATA_DIR / "votes_55k.parquet"
-VOTES_55K_URL = "https://huggingface.co/datasets/lmarena-ai/arena-human-preference-55k/resolve/main/train.csv"
 
 
 def download_votes_55k(path: Path = VOTES_55K_PATH, force: bool = False) -> Path:
@@ -91,86 +76,50 @@ def download_votes_55k(path: Path = VOTES_55K_PATH, force: bool = False) -> Path
 
 
 def load_votes(path: Path = VOTES_PATH) -> pd.DataFrame:
-    """All votes, one row per vote, with a boolean `is_tie` column."""
+    """All votes, one row per vote."""
     df = pd.read_parquet(path)
     unknown = set(df["winner"].unique()) - set(DECIDED) - set(TIES)
     if unknown:
         raise ValueError(f"unexpected winner labels: {unknown}")
-    df["is_tie"] = df["winner"].isin(TIES)
     return df
 
 
-def restrict(
-    df: pd.DataFrame,
-    models: list[str] | None = None,
-    languages: tuple[str, ...] | None = None,
-) -> pd.DataFrame:
-    """Keep votes where both models are in `models` and the language is in `languages`."""
-    mask = np.ones(len(df), dtype=bool)
-    if models is not None:
-        mask &= df["model_a"].isin(models).to_numpy() & df["model_b"].isin(models).to_numpy()
-    if languages is not None:
-        mask &= df["language"].isin(languages).to_numpy()
-    return df.loc[mask].reset_index(drop=True)
-
-
-def khalaf_subset(df: pd.DataFrame) -> pd.DataFrame:
-    """The main-experiment votes: 23 models, 4 languages (37,109 votes, ties included)."""
-    return restrict(df, KHALAF_MODELS, KHALAF_LANGUAGES)
-
-
 class VoteTable:
-    """Vote counts by (group, model i, model j).
+    """Vote counts for a fixed list of models.
 
-    wins[g, i, j]  = decided votes in group g where i beat j
-    ties[g, i, j]  = tie votes between i and j in group g (symmetric, i < j and j > i both set)
+    wins[i, j] = votes where i beat j
+    ties[i, j] = tie or both-bad votes between i and j (symmetric)
 
-    Votes inside one entry are interchangeable for BT without covariates and for
-    the lotteries, so every search works on these counts instead of single votes.
+    Votes in the same cell are interchangeable for both rules, so every search
+    works on these counts instead of on single votes.
     """
 
-    def __init__(self, models: list[str], groups: list[str], wins: np.ndarray, ties: np.ndarray):
+    def __init__(self, models: list[str], wins: np.ndarray, ties: np.ndarray):
         self.models = list(models)
-        self.groups = list(groups)
-        self.wins = wins.astype(np.int64)
-        self.ties = ties.astype(np.int64)
+        self.wins = np.asarray(wins, dtype=np.int64)
+        self.ties = np.asarray(ties, dtype=np.int64)
 
     @classmethod
-    def from_votes(
-        cls,
-        df: pd.DataFrame,
-        models: list[str] | None = None,
-        group_col: str | None = None,
-        groups: list[str] | None = None,
-    ) -> "VoteTable":
+    def from_votes(cls, df: pd.DataFrame, models: list[str] | None = None) -> "VoteTable":
+        """Count votes among `models` (default: every model in `df`). Other votes are ignored."""
         if models is None:
             models = sorted(set(df["model_a"]) | set(df["model_b"]))
-        if group_col is None:
-            groups = ["all"]
-            g_idx = np.zeros(len(df), dtype=int)
-        else:
-            if groups is None:
-                groups = sorted(df[group_col].unique())
-            g_map = {g: k for k, g in enumerate(groups)}
-            g_idx = df[group_col].map(g_map).to_numpy()
-        m_map = {m: k for k, m in enumerate(models)}
-        a = df["model_a"].map(m_map).to_numpy()
-        b = df["model_b"].map(m_map).to_numpy()
-        if np.isnan(a.astype(float)).any() or np.isnan(b.astype(float)).any():
-            raise ValueError("votes contain models outside `models`; call restrict() first")
-        a, b = a.astype(int), b.astype(int)
-        m, k = len(models), len(groups)
-        wins = np.zeros((k, m, m), dtype=np.int64)
-        ties = np.zeros((k, m, m), dtype=np.int64)
-        w = df["winner"].to_numpy()
+        index = {name: k for k, name in enumerate(models)}
+        a = df["model_a"].map(index).to_numpy(dtype=float)
+        b = df["model_b"].map(index).to_numpy(dtype=float)
+        keep = ~(np.isnan(a) | np.isnan(b))
+        a, b = a[keep].astype(int), b[keep].astype(int)
+        w = df["winner"].to_numpy()[keep]
+        m = len(models)
+        wins = np.zeros((m, m), dtype=np.int64)
+        ties = np.zeros((m, m), dtype=np.int64)
         a_won, b_won, tie = w == "model_a", w == "model_b", np.isin(w, TIES)
-        np.add.at(wins, (g_idx[a_won], a[a_won], b[a_won]), 1)
-        np.add.at(wins, (g_idx[b_won], b[b_won], a[b_won]), 1)
-        np.add.at(ties, (g_idx[tie], a[tie], b[tie]), 1)
-        np.add.at(ties, (g_idx[tie], b[tie], a[tie]), 1)
-        return cls(models, groups, wins, ties)
+        np.add.at(wins, (a[a_won], b[a_won]), 1)
+        np.add.at(wins, (b[b_won], a[b_won]), 1)
+        np.add.at(ties, (a[tie], b[tie]), 1)
+        np.add.at(ties, (b[tie], a[tie]), 1)
+        return cls(models, wins, ties)
 
-    # --- sizes -----------------------------------------------------------
     @property
     def n_models(self) -> int:
         return len(self.models)
@@ -187,26 +136,78 @@ class VoteTable:
     def n_votes(self) -> int:
         return self.n_decided + self.n_ties
 
-    def group_sizes(self, decided_only: bool = True) -> np.ndarray:
-        d = self.wins.sum(axis=(1, 2))
-        return d if decided_only else d + self.ties.sum(axis=(1, 2)) // 2
-
-    # --- views -----------------------------------------------------------
-    def pooled(self) -> "VoteTable":
-        """Merge all groups into one."""
-        return VoteTable(self.models, ["all"], self.wins.sum(0, keepdims=True), self.ties.sum(0, keepdims=True))
-
     def copy(self) -> "VoteTable":
-        return VoteTable(self.models, self.groups, self.wins.copy(), self.ties.copy())
+        return VoteTable(self.models, self.wins.copy(), self.ties.copy())
 
-    def drop(self, g: int, i: int, j: int, n: int = 1, tie: bool = False) -> None:
-        """Remove n votes, in place: decided votes where i beat j, or ties between i and j."""
-        if tie:
-            if self.ties[g, i, j] < n:
-                raise ValueError("not enough tie votes to drop")
-            self.ties[g, i, j] -= n
-            self.ties[g, j, i] -= n
-        else:
-            if self.wins[g, i, j] < n:
-                raise ValueError("not enough votes to drop")
-            self.wins[g, i, j] -= n
+    def without(self, drops: list[dict]) -> "VoteTable":
+        """A copy with the recorded votes removed. Each record is {winner, loser, tie, n}."""
+        t = self.copy()
+        index = {name: k for k, name in enumerate(t.models)}
+        for d in drops:
+            i, j, n = index[d["winner"]], index[d["loser"]], int(d["n"])
+            if d["tie"]:
+                if t.ties[i, j] < n:
+                    raise ValueError("not enough tie votes to drop")
+                t.ties[i, j] -= n
+                t.ties[j, i] -= n
+            else:
+                if t.wins[i, j] < n:
+                    raise ValueError("not enough votes to drop")
+                t.wins[i, j] -= n
+        return t
+
+
+def coverage_cohort(df: pd.DataFrame) -> dict:
+    """The largest set of models in which every pair was compared at least once.
+
+    A tie or both-bad vote counts as a comparison. The rule looks only at whether
+    a pair has votes, never at who won. If several sets have the largest size we
+    keep the one with the most votes inside it, then the first in name order.
+    """
+    table = VoteTable.from_votes(df)
+    compared = table.wins + table.wins.T + table.ties
+    neighbors = [set(np.flatnonzero(row).tolist()) - {i} for i, row in enumerate(compared)]
+    best: list[int] = []
+    best_votes = -1
+    n_largest = 0
+
+    def visit(clique: list[int], candidates: set[int], excluded: set[int]) -> None:
+        # Bron-Kerbosch with pivoting; branches that cannot reach the best size are cut.
+        nonlocal best, best_votes, n_largest
+        if len(clique) + len(candidates) < len(best):
+            return
+        if not candidates and not excluded:
+            members = sorted(clique)
+            votes = int(compared[np.ix_(members, members)].sum() // 2)
+            if len(members) > len(best):
+                n_largest, best_votes = 0, -1
+            n_largest += 1
+            if votes > best_votes or (votes == best_votes and members < best):
+                best, best_votes = members, votes
+            return
+        pivot = max(candidates | excluded, key=lambda i: len(candidates & neighbors[i]))
+        for i in sorted(candidates - neighbors[pivot]):
+            visit(clique + [i], candidates & neighbors[i], excluded & neighbors[i])
+            candidates.remove(i)
+            excluded.add(i)
+
+    visit([], set(range(table.n_models)), set())
+    names = [table.models[i] for i in best]
+    sub = VoteTable.from_votes(df, names)
+    decided_pairs = sub.wins + sub.wins.T
+    upper = np.triu_indices(sub.n_models, 1)
+    return dict(
+        models=names, n_models=len(names), n_models_before=table.n_models,
+        n_votes=sub.n_votes, n_decided=sub.n_decided, n_ties=sub.n_ties,
+        n_largest_sets=n_largest,
+        pairs=len(upper[0]),
+        pairs_without_decided_vote=int((decided_pairs[upper] == 0).sum()),
+        pairs_with_equal_wins=int(((decided_pairs[upper] > 0) & (sub.wins[upper] == sub.wins.T[upper])).sum()),
+        min_votes_per_pair=int((compared[np.ix_(best, best)][upper]).min()),
+    )
+
+
+def cohort_votes(df: pd.DataFrame, models: list[str]) -> pd.DataFrame:
+    """Rows of `df` in which both models belong to `models`."""
+    keep = df["model_a"].isin(models) & df["model_b"].isin(models)
+    return df.loc[keep].reset_index(drop=True)

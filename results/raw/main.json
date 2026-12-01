@@ -1,864 +1,275 @@
 {
- "n_votes": 37109,
- "n_decided": 27039,
- "results": [
-  {
-   "rule": "BT",
-   "target": "top1",
+ "cohort": {
+  "models": [
+   "amazon-nova-experimental-chat-05-14",
+   "amazon.nova-pro-v1:0",
+   "chatgpt-4o-latest-20250326",
+   "claude-3-5-haiku-20241022",
+   "claude-3-5-sonnet-20241022",
+   "claude-3-7-sonnet-20250219",
+   "claude-3-7-sonnet-20250219-thinking-32k",
+   "claude-opus-4-20250514",
+   "claude-opus-4-20250514-thinking-16k",
+   "claude-sonnet-4-20250514",
+   "claude-sonnet-4-20250514-thinking-32k",
+   "command-a-03-2025",
+   "deepseek-r1-0528",
+   "deepseek-v3-0324",
+   "gemini-2.0-flash-001",
+   "gemini-2.5-flash",
+   "gemini-2.5-flash-lite-preview-06-17-thinking",
+   "gemini-2.5-flash-preview-04-17",
+   "gemini-2.5-pro",
+   "gemma-3-27b-it",
+   "gemma-3n-e4b-it",
+   "gpt-4.1-2025-04-14",
+   "gpt-4.1-mini-2025-04-14",
+   "grok-3-mini-beta",
+   "grok-3-mini-high",
+   "grok-3-preview-02-24",
+   "grok-4-0709",
+   "hunyuan-turbos-20250416",
+   "kimi-k2-0711-preview",
+   "llama-3.3-70b-instruct",
+   "llama-4-maverick-03-26-experimental",
+   "llama-4-maverick-17b-128e-instruct",
+   "llama-4-scout-17b-16e-instruct",
+   "magistral-medium-2506",
+   "minimax-m1",
+   "mistral-medium-2505",
+   "mistral-small-2506",
+   "mistral-small-3.1-24b-instruct-2503",
+   "o3-2025-04-16",
+   "o3-mini",
+   "o4-mini-2025-04-16",
+   "qwen-max-2025-01-25",
+   "qwen3-235b-a22b",
+   "qwen3-235b-a22b-no-thinking",
+   "qwen3-30b-a3b",
+   "qwq-32b"
+  ],
+  "n_models": 46,
+  "n_models_before": 53,
+  "n_votes": 128971,
+  "n_decided": 93511,
+  "n_ties": 35460,
+  "n_largest_sets": 2,
+  "pairs": 1035,
+  "pairs_without_decided_vote": 0,
+  "pairs_with_equal_wins": 23,
+  "min_votes_per_pair": 1
+ },
+ "baseline": {
+  "bt_top5": [
+   {
+    "model": "gemini-2.5-pro",
+    "elo": 1125.3111776850412
+   },
+   {
+    "model": "grok-4-0709",
+    "elo": 1096.3112469464872
+   },
+   {
+    "model": "o3-2025-04-16",
+    "elo": 1080.4186559483253
+   },
+   {
+    "model": "chatgpt-4o-latest-20250326",
+    "elo": 1080.345924282289
+   },
+   {
+    "model": "deepseek-r1-0528",
+    "elo": 1076.4162710276623
+   }
+  ],
+  "condorcet_winner": "gemini-2.5-pro",
+  "lottery_possible_leaders": [
+   "gemini-2.5-pro"
+  ],
+  "bipartisan_set": [
+   "gemini-2.5-pro"
+  ],
+  "closest_matchups": [
+   {
+    "opponent": "grok-4-0709",
+    "wins": 22,
+    "losses": 14,
+    "lead": 8
+   },
+   {
+    "opponent": "llama-4-maverick-03-26-experimental",
+    "wins": 91,
+    "losses": 80,
+    "lead": 11
+   },
+   {
+    "opponent": "chatgpt-4o-latest-20250326",
+    "wins": 81,
+    "losses": 62,
+    "lead": 19
+   },
+   {
+    "opponent": "kimi-k2-0711-preview",
+    "wins": 35,
+    "losses": 16,
+    "lead": 19
+   },
+   {
+    "opponent": "grok-3-mini-high",
+    "wins": 40,
+    "losses": 18,
+    "lead": 22
+   }
+  ]
+ },
+ "results": {
+  "BT top-1": {
+   "status": "verified",
+   "before": [
+    "gemini-2.5-pro"
+   ],
+   "after": [
+    "grok-4-0709"
+   ],
+   "lower": null,
+   "upper": 77,
+   "exact": false,
    "method": "AMIP + refit",
-   "found": true,
-   "n_dropped": 195,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "deepseek-r1-0528"
-   ],
    "drops": [
     {
-     "group": "all",
-     "winner": "gemini-2.5-pro",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 61
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219-thinking-32k",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 36
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 25
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-sonnet-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
-     "winner": "claude-sonnet-4-20250514",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
      "winner": "llama-4-maverick-17b-128e-instruct",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 18
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-haiku-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 17
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "BT",
-   "target": "top5",
-   "method": "AMIP + refit",
-   "found": true,
-   "n_dropped": 26,
-   "before": [
-    "gemini-2.5-pro",
-    "o3-2025-04-16",
-    "deepseek-r1-0528",
-    "chatgpt-4o-latest-20250326",
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "after": [
-    "gemini-2.5-pro",
-    "o3-2025-04-16",
-    "deepseek-r1-0528",
-    "chatgpt-4o-latest-20250326",
-    "gemini-2.5-flash"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-03-26-experimental",
-     "loser": "gemini-2.5-flash",
-     "tie": false,
-     "n": 26
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "BT",
-   "target": "top1",
-   "method": "greedy + refit",
-   "found": true,
-   "n_dropped": 195,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "deepseek-r1-0528"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "gemini-2.5-pro",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 61
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219-thinking-32k",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 36
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 25
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-sonnet-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
-     "winner": "claude-sonnet-4-20250514",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-17b-128e-instruct",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 18
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-haiku-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 17
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "BT (no ties)",
-   "target": "top1",
-   "method": "AMIP + refit",
-   "found": true,
-   "n_dropped": 182,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "deepseek-r1-0528"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "gemini-2.5-pro",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 61
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219-thinking-32k",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 36
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 25
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-sonnet-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-17b-128e-instruct",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 18
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-haiku-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 17
-    },
-    {
-     "group": "all",
-     "winner": "qwen3-30b-a3b",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 6
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "BT (no ties)",
-   "target": "top5",
-   "method": "AMIP + refit",
-   "found": true,
-   "n_dropped": 17,
-   "before": [
-    "gemini-2.5-pro",
-    "deepseek-r1-0528",
-    "o3-2025-04-16",
-    "chatgpt-4o-latest-20250326",
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "after": [
-    "gemini-2.5-pro",
-    "deepseek-r1-0528",
-    "o3-2025-04-16",
-    "chatgpt-4o-latest-20250326",
-    "gemini-2.5-flash"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-03-26-experimental",
-     "loser": "gemini-2.5-flash",
-     "tie": false,
-     "n": 17
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "BT (no ties)",
-   "target": "top1",
-   "method": "greedy + refit",
-   "found": true,
-   "n_dropped": 182,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "deepseek-r1-0528"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "gemini-2.5-pro",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 61
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219-thinking-32k",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 36
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-7-sonnet-20250219",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 25
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-sonnet-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 19
-    },
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-17b-128e-instruct",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 18
-    },
-    {
-     "group": "all",
-     "winner": "claude-3-5-haiku-20241022",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 17
-    },
-    {
-     "group": "all",
-     "winner": "qwen3-30b-a3b",
-     "loser": "deepseek-r1-0528",
-     "tie": false,
-     "n": 6
-    }
-   ],
-   "lower_bound": null,
-   "note": ""
-  },
-  {
-   "rule": "Maximal lottery",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 10,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 10
-    }
-   ],
-   "lower_bound": 10,
-   "note": "",
-   "rho": null,
-   "single_cell_n": 10,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0",
-   "target": "top1",
-   "method": "one-opponent enumeration",
-   "found": true,
-   "n_dropped": 6,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326"
-   ],
-   "drops": [
+    },
     {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "winner": "o3-mini",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 10
+    },
+    {
+     "winner": "claude-3-5-sonnet-20241022",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 9
+    },
+    {
+     "winner": "gemma-3n-e4b-it",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 8
+    },
+    {
+     "winner": "mistral-small-3.1-24b-instruct-2503",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 6
+    },
+    {
+     "winner": "claude-3-7-sonnet-20250219",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 6
+    },
+    {
+     "winner": "claude-3-7-sonnet-20250219-thinking-32k",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 5
+    },
+    {
+     "winner": "amazon-nova-experimental-chat-05-14",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 5
+    },
+    {
+     "winner": "amazon.nova-pro-v1:0",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 4
+    },
+    {
+     "winner": "llama-3.3-70b-instruct",
+     "loser": "grok-4-0709",
+     "tie": false,
+     "n": 4
+    },
+    {
+     "winner": "magistral-medium-2506",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 3
     },
     {
-     "group": "zh",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 3
-    }
-   ],
-   "lower_bound": 6,
-   "note": "",
-   "rho": 0.0,
-   "single_cell_n": 7,
-   "one_opponent_n": 6,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.1",
-   "target": "top1",
-   "method": "one-opponent enumeration",
-   "found": true,
-   "n_dropped": 7,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326"
-   ],
-   "drops": [
-    {
-     "group": "zh",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "winner": "claude-3-5-haiku-20241022",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 3
     },
     {
-     "group": "pl",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 2
-    },
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.1,
-   "single_cell_n": 8,
-   "one_opponent_n": 7,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.2",
-   "target": "top1",
-   "method": "one-opponent enumeration",
-   "found": true,
-   "n_dropped": 7,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326"
-   ],
-   "drops": [
-    {
-     "group": "en",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "winner": "llama-4-scout-17b-16e-instruct",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 3
     },
     {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 3
-    },
-    {
-     "group": "pl",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "winner": "claude-sonnet-4-20250514",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 1
     }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.2,
-   "single_cell_n": 10,
-   "one_opponent_n": 7,
-   "greedy_n": null
+   ]
   },
-  {
-   "rule": "Robust lottery rho=0.3",
-   "target": "top1",
-   "method": "one-opponent enumeration",
-   "found": true,
-   "n_dropped": 4,
+  "Lottery top-1": {
+   "status": "verified",
    "before": [
     "gemini-2.5-pro"
    ],
    "after": [
-    "chatgpt-4o-latest-20250326"
+    "grok-4-0709"
    ],
+   "lower": 13,
+   "upper": 13,
+   "exact": true,
+   "method": "exhaustive",
    "drops": [
     {
-     "group": "zh",
      "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
+     "loser": "grok-4-0709",
      "tie": false,
-     "n": 3
+     "n": 9
     },
     {
-     "group": "en",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 1
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.3,
-   "single_cell_n": 5,
-   "one_opponent_n": 4,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.4",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 3,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "zh",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 3
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.4,
-   "single_cell_n": 3,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.5",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 3,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 3
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.5,
-   "single_cell_n": 3,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.6",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.6,
-   "single_cell_n": 2,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.7",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.7,
-   "single_cell_n": 2,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.8",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "chatgpt-4o-latest-20250326",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.8,
-   "single_cell_n": 2,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=0.9",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "claude-opus-4-20250514-thinking-16k",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.9,
-   "single_cell_n": 2,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Robust lottery rho=1",
-   "target": "top1",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
-   "before": [
-    "gemini-2.5-pro"
-   ],
-   "after": [
-    "llama-4-maverick-03-26-experimental"
-   ],
-   "drops": [
-    {
-     "group": "ru",
-     "winner": "gemini-2.5-pro",
-     "loser": "claude-opus-4-20250514-thinking-16k",
-     "tie": false,
-     "n": 2
-    }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 1.0,
-   "single_cell_n": 2,
-   "one_opponent_n": null,
-   "greedy_n": null
-  },
-  {
-   "rule": "Maximal lottery",
-   "target": "top5",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 4,
-   "before": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "deepseek-v3-0324",
-    "gemini-2.5-pro",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "gemini-2.5-pro",
-    "gpt-4.1-mini-2025-04-14",
-    "o3-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
-   ],
-   "drops": [
-    {
-     "group": "all",
-     "winner": "llama-4-maverick-03-26-experimental",
-     "loser": "qwen3-235b-a22b-no-thinking",
+     "winner": "chatgpt-4o-latest-20250326",
+     "loser": "grok-4-0709",
      "tie": false,
      "n": 4
     }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": null
+   ]
   },
-  {
-   "rule": "Robust lottery rho=0",
-   "target": "top5",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 2,
+  "Bipartisan set": {
+   "status": "verified",
    "before": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "deepseek-v3-0324",
-    "gemini-2.5-pro",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
+    "gemini-2.5-pro"
    ],
    "after": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
     "gemini-2.5-pro",
-    "o3-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
+    "grok-4-0709"
    ],
+   "lower": 8,
+   "upper": 8,
+   "exact": true,
+   "method": "tie the closest matchup",
    "drops": [
     {
-     "group": "ru",
-     "winner": "llama-4-maverick-03-26-experimental",
-     "loser": "qwen3-235b-a22b-no-thinking",
+     "winner": "gemini-2.5-pro",
+     "loser": "grok-4-0709",
      "tie": false,
-     "n": 2
+     "n": 8
     }
-   ],
-   "lower_bound": 2,
-   "note": "",
-   "rho": 0.0
-  },
-  {
-   "rule": "Robust lottery rho=0.4",
-   "target": "top5",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 1,
-   "before": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "gemini-2.5-pro",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16",
-    "o4-mini-2025-04-16"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "gemini-2.5-pro",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16"
-   ],
-   "drops": [
-    {
-     "group": "en",
-     "winner": "chatgpt-4o-latest-20250326",
-     "loser": "o3-2025-04-16",
-     "tie": false,
-     "n": 1
-    }
-   ],
-   "lower_bound": 1,
-   "note": "",
-   "rho": 0.4
-  },
-  {
-   "rule": "Robust lottery rho=1",
-   "target": "top5",
-   "method": "single-cell scan",
-   "found": true,
-   "n_dropped": 1,
-   "before": [
-    "deepseek-r1-0528",
-    "gemini-2.5-pro",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
-   ],
-   "after": [
-    "chatgpt-4o-latest-20250326",
-    "deepseek-r1-0528",
-    "gemini-2.5-flash",
-    "gemini-2.5-pro",
-    "gemma-3-27b-it",
-    "llama-4-maverick-03-26-experimental",
-    "o3-2025-04-16",
-    "o4-mini-2025-04-16",
-    "qwen3-235b-a22b-no-thinking"
-   ],
-   "drops": [
-    {
-     "group": "pl",
-     "winner": "o3-2025-04-16",
-     "loser": "gemini-2.5-pro",
-     "tie": false,
-     "n": 1
-    }
-   ],
-   "lower_bound": 1,
-   "note": "",
-   "rho": 1.0
-  }
- ],
- "checks": {
-  "BT top1 exhaustive": {
-   "max_n_tried": 2,
-   "smallest_found": null
-  },
-  "BT top5 exhaustive": {
-   "max_n_tried": 1,
-   "smallest_found": null
+   ]
   }
  }
 }

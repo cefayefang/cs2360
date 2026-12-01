@@ -1,38 +1,27 @@
 """Figure style, matching the STAT 236 project figures.
 
 Serif STIX type, muted palette, no top/right spines, light single-axis grid,
-bold "(a)  Heading" panel titles, one shared legend under the panels, and every
-figure saved as both PDF and 300-dpi PNG. Call `use_style()` once per notebook.
+bold "(a)  Heading" panel titles. Every figure is saved as PDF and 300-dpi PNG.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib as mpl
-from matplotlib.lines import Line2D
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FIG_DIR = REPO_ROOT / "results" / "figures"
+RAW_DIR = REPO_ROOT / "results" / "raw"
 TAB_DIR = REPO_ROOT / "results" / "tables"
+FIG_DIR = REPO_ROOT / "results" / "figures"
 
 INK, MUTED, NEUTRAL = "#253746", "#697582", "#BCC6CF"
 GRID = "#E8ECF0"
 ACCENT = "#CB735F"  # highlights and annotations
+COLOR = {"BT": "#426B8A", "Maximal lottery": "#278A80"}
 
-# One colour and marker per rule, used in every figure.
-RULES = ["BT", "Maximal lottery", "Robust lottery"]
-COLOR = dict(zip(RULES, ["#426B8A", "#278A80", "#8C79A8"]))
-MARKER = dict(zip(RULES, ["o", "s", "D"]))
-
-# Robust lottery at increasing rho: light to dark steps of the same purple.
-RHO_COLOR = {0.0: "#C9BFD9", 0.4: "#8C79A8", 1.0: "#54436F"}
-
-# Language groups (Khalaf et al.'s four languages).
-LANG_COLOR = {"en": "#48789A", "pl": "#D49A58", "ru": "#498A79", "zh": "#BD6C78"}
-LANG_NAME = {"en": "English", "pl": "Polish", "ru": "Russian", "zh": "Chinese"}
-
-FULL_WIDTH = 6.875  # inches; the figure width used throughout
+FULL_WIDTH = 6.875  # inches
 
 
 def use_style() -> None:
@@ -50,15 +39,27 @@ def use_style() -> None:
     })
 
 
+def save_json(obj, name: str) -> None:
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    (RAW_DIR / f"{name}.json").write_text(json.dumps(obj, indent=1, allow_nan=False))
+    print(f"[saved] results/raw/{name}.json", flush=True)
+
+
+def load_json(name: str):
+    return json.loads((RAW_DIR / f"{name}.json").read_text())
+
+
+def save_table(frame, name: str) -> None:
+    TAB_DIR.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(TAB_DIR / f"{name}.csv", index=False, float_format="%.6g")
+    print(f"[saved] results/tables/{name}.csv", flush=True)
+
+
 def save_figure(fig, name: str) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(FIG_DIR / f"{name}.{ext}", dpi=300, bbox_inches="tight", pad_inches=.06)
-
-
-def save_table(frame, name: str, index: bool = False) -> None:
-    TAB_DIR.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(TAB_DIR / f"{name}.csv", index=index, float_format="%.12g")
+    print(f"[saved] results/figures/{name}.pdf/.png", flush=True)
 
 
 def panel_title(ax, letter: str, heading: str) -> None:
@@ -73,9 +74,3 @@ def y_grid(ax) -> None:
 def x_grid(ax) -> None:
     ax.grid(False)
     ax.grid(axis="x", color=GRID, lw=.55)
-
-
-def rule_legend(fig, rules=RULES, y: float = .005) -> None:
-    handles = [Line2D([], [], marker=MARKER[r], color=COLOR[r], lw=1.3, ms=4, label=r) for r in rules]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, y), ncol=len(rules),
-               frameon=False, columnspacing=2.6, handlelength=1.8)

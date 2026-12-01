@@ -1,7 +1,7 @@
 [project]
 name = "votedrop"
 version = "0.1.0"
-description = "How stable are top LLM rankings? Vote-dropping robustness of BT, maximal and robust lotteries."
+description = "How sensitive are Arena leaderboard winners to vote deletion? BT versus maximal lotteries."
 requires-python = ">=3.11"
 dependencies = [
     "numpy",
@@ -10,8 +10,6 @@ dependencies = [
     "scipy",
     "duckdb",
     "matplotlib",
-    "jupyterlab",
-    "ipykernel",
     "pytest",
 ]
 

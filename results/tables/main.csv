@@ -1,0 +1,4 @@
+outcome,votes_removed,lower_bound,kind,percent_of_votes,before,after,search
+BT top-1,77,,upper bound,0.0597033,gemini-2.5-pro,grok-4-0709,AMIP + refit
+Lottery top-1,13,13,exact,0.0100798,gemini-2.5-pro,grok-4-0709,exhaustive
+Bipartisan set,8,8,exact,0.00620294,gemini-2.5-pro,"gemini-2.5-pro, grok-4-0709",tie the closest matchup
