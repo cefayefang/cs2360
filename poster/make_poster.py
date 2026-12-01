@@ -264,9 +264,9 @@ def build() -> str:
     # ---------------- column 1: introduction, data
     col = Column(c, COLS[0])
     col.panel("1  Introduction", PANEL_BLUE)
-    col.body("LMArena ranks language models from human votes. How sensitive is the top of such a ranking "
-             "to removing a few votes? We ask this for two ranking rules: Bradley–Terry (BT), which Arena "
-             "uses, and the maximal lottery.")
+    col.body("LMArena ranks language models from human votes. How sensitive is the top of the ranking to "
+             "removing a few votes? We ask this for Bradley–Terry (BT), which Arena uses, and for the "
+             "maximal lottery.")
     col.sub("Background")
     col.body(f"Huang et al. [1] removed two of {int(float(old['votes'])):,} votes and changed the BT winner. "
              "Lanctot et al. [3] proposed ranking models with voting rules such as the maximal lottery, which "
