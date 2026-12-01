@@ -45,7 +45,6 @@ Other descriptive facts about the cohort:
 
 - Votes were cast between 17 April and 24 July 2025, in 110,358 evaluation sessions.
 - Outcomes: 36% model A, 37% model B, 16% `tie`, 12% `both_bad`.
-- Prompts are in 123 languages; English is 52%, Polish 11%; 9% are undetermined.
 - Votes per model range from 1,538 to 9,853 (median 5,832).
 - Votes per pair range from 1 to 429 (median 119); decided votes per pair have median 84. Seven of the 1,035 pairs have fewer than 10 decided votes.
 
@@ -82,6 +81,8 @@ The BT count is an upper bound and the lottery count is exact, so their ratio is
 ## RQ3: the same deletions under both rules
 
 ![Cross-application](../results/figures/cross.png)
+
+The figure shows three states: the original votes, the votes with the lottery's 13 removed, and the votes with BT's 77 removed. Panel (a) is Gemini's BT lead over its best rival; panel (b) is the maximal lottery, which is unique in all three states. The table adds the 8-vote set-change deletion.
 
 | Votes removed | BT leader | Gemini's BT lead (Elo) | Possible lottery leaders | Gemini's lottery probability |
 |---|---|---:|---|---|

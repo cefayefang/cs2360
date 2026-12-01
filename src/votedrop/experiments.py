@@ -18,7 +18,7 @@ import pandas as pd
 
 from . import rules, search
 from .data import VoteTable, cohort_votes, coverage_cohort, download_votes, download_votes_55k, load_votes
-from .style import (ACCENT, COLOR, FULL_WIDTH, MUTED, NEUTRAL, load_json, panel_title, save_figure,
+from .style import (ACCENT, COLOR, FULL_WIDTH, INK, MUTED, NEUTRAL, load_json, panel_title, save_figure,
                     save_json, save_table, use_style, y_grid)
 
 
@@ -54,12 +54,10 @@ def describe(name: str, df: pd.DataFrame, models: list[str] | None = None) -> di
                votes_per_pair_max=int(compared.max()), decided_per_pair_median=float(np.median(decided)),
                votes_per_model_min=int(per_model.min()), votes_per_model_median=float(np.median(per_model)),
                votes_per_model_max=int(per_model.max()))
-    if "evaluation_session_id" in df:       # the 55k release has no session, language or time columns
+    if "evaluation_session_id" in df:       # the 55k release has no session or time columns
         when = pd.to_datetime(df["timestamp"])
-        languages = df["language"].value_counts(normalize=True)
         out.update(sessions=int(df["evaluation_session_id"].nunique()), first_vote=str(when.min().date()),
-                   last_vote=str(when.max().date()), languages=int(df["language"].nunique()),
-                   top_languages=", ".join(f"{k} {100 * v:.0f}%" for k, v in languages.head(3).items()))
+                   last_vote=str(when.max().date()))
     return out
 
 
@@ -211,60 +209,74 @@ def run_main() -> None:
     plot_cross()
 
 
+DISPLAY = {"gemini-2.5-pro": "Gemini 2.5 Pro", "grok-4-0709": "Grok 4", "deepseek-r1-0528": "DeepSeek R1",
+           "chatgpt-4o-latest-20250326": "ChatGPT-4o"}
+
+
 def short(name: str) -> str:
-    for cut in ("-latest-20250326", "-0709", "-03-26-experimental", "-2025-04-16", "-20250514", "-preview-05-06"):
-        name = name.replace(cut, "")
-    return name
+    return DISPLAY.get(name, name)
 
 
 def plot_cross() -> None:
-    """RQ3 figure: the same deleted votes under both rules."""
+    """RQ3 figure: the original votes, then each rule's deletion set, under both rules."""
     import matplotlib.pyplot as plt
 
     use_style()
     cross = load_json("cross")
-    states = cross["states"]
-    kinds = {"set-change": "set-change set", "lottery": "lottery set", "BT": "BT set"}
-    labels = ["Original\nvotes"]
-    for name in list(states)[1:]:           # "Remove the 13 lottery votes" -> "−13 votes" / "(lottery set)"
-        _, _, n, kind, _ = name.split(" ")
-        labels.append(f"\u2212{n} votes\n({kinds[kind]})")
+    leader = short(cross["bt_leader"])
+    states, labels = [], []
+    for name, state in cross["states"].items():
+        if name == "Original votes":
+            states.append(state)
+            labels.append("Original\nvotes")
+        elif "set-change" not in name:              # the bipartisan-set deletion is in cross.csv only
+            n, rule = name.split(" ")[2:4]
+            states.append(state)
+            labels.append(f"Remove {n} votes\n(displace the\n{rule} leader)")
     x = np.arange(len(states))
-    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_WIDTH, 2.9), layout="constrained")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_WIDTH, 3.0), layout="constrained")
 
-    lead = [s["bt_lead_elo"] for s in states.values()]
-    a.bar(x, lead, width=.55, color=COLOR["BT"])
+    lead = [s["bt_lead_elo"] for s in states]
+    a.bar(x, lead, width=.62, color=[COLOR["BT"] if v > 0 else ACCENT for v in lead])
     a.axhline(0, color=MUTED, lw=.7)
-    for xi, v in zip(x, lead):
-        a.annotate(f"{v:+.1f}", (xi, v), xytext=(0, 3 if v >= 0 else -9), textcoords="offset points", ha="center")
-    a.set_ylabel(f"BT lead of {short(cross['bt_leader'])} (Elo)")
-    a.set_ylim(min(lead + [0]) - 5, max(lead) * 1.18)
-    panel_title(a, "a", "Bradley–Terry")
+    for xi, v, s in zip(x, lead, states):
+        a.annotate(f"{v:+.1f} Elo\n{short(s['bt_top'])} first", (xi, max(v, 0)), xytext=(0, 4),
+                   textcoords="offset points", ha="center", va="bottom", fontsize=7.6)
+    a.set_ylabel(f"BT lead of {leader} over its best rival")
+    a.set_ylim(-3, max(lead) * 1.3)
+    panel_title(a, "a", "Bradley\u2013Terry")
     y_grid(a)
 
-    # Weight each model can receive across all optimal lotteries (a point if the lottery is unique).
+    # Lottery probabilities. In these three states the optimal lottery is unique, so one bar is exact.
     models = []
-    for s in states.values():
-        models += [m for m in s["bipartisan_set"] if m not in models]
-    palette = [COLOR["Maximal lottery"], ACCENT, "#8C79A8", "#D49A58", NEUTRAL, MUTED]
-    width = .8 / len(models)
-    for k, model in enumerate(models):
-        for xi, s in zip(x, states.values()):
-            if model not in s["bipartisan_set"]:
+    for s in states:
+        assert all(high - low < 1e-6 for low, high in s["bipartisan_set"].values()), "lottery is not unique"
+        models += [m for m in sorted(s["bipartisan_set"], key=lambda m: -s["bipartisan_set"][m][0]) if m not in models]
+    palette = dict(zip(models, [COLOR["Maximal lottery"], ACCENT, "#8C79A8", "#D49A58", NEUTRAL]))
+    for xi, s in zip(x, states):
+        bottom = 0.0
+        for m in models:
+            if m not in s["bipartisan_set"]:
                 continue
-            low, high = s["bipartisan_set"][model]
-            pos = xi + (k - (len(models) - 1) / 2) * width
-            b.bar(pos, max(high - low, .02), bottom=low if high - low > .02 else low - .01, width=width * .82,
-                  color=palette[k % len(palette)], label=short(model) if model not in b.get_legend_handles_labels()[1]
-                  and short(model) not in b.get_legend_handles_labels()[1] else None)
-    b.set_ylim(-.03, 1.05)
+            p = s["bipartisan_set"][m][0]
+            b.bar(xi, p, bottom=bottom, width=.62, color=palette[m], edgecolor="white", lw=.6,
+                  label=short(m) if short(m) not in b.get_legend_handles_labels()[1] else None)
+            inside = p > .2
+            b.annotate(f"{100 * p:.0f}%", (xi if inside else xi + .34, bottom + p / 2),
+                       ha="center" if inside else "left", va="center", color="white" if inside else INK)
+            bottom += p
+        top = s["lottery_possible_leaders"][0]
+        b.annotate(f"{short(top)} first", (xi, 1), xytext=(0, 4), textcoords="offset points", ha="center",
+                   va="bottom", fontsize=7.6)
+    b.set_ylim(0, 1.3)
+    b.set_yticks([0, .25, .5, .75, 1], ["0%", "25%", "50%", "75%", "100%"])
     b.set_ylabel("Lottery probability")
-    b.legend(frameon=False, loc="upper center", bbox_to_anchor=(.5, -.2), ncol=min(len(models), 3))
+    b.legend(frameon=False, loc="upper center", bbox_to_anchor=(.5, -.3), ncol=len(models), columnspacing=1.4)
     panel_title(b, "b", "Maximal lottery")
     y_grid(b)
     for ax in (a, b):
         ax.set_xticks(x, labels)
-        ax.set_xlim(-.6, len(x) - .4)
+        ax.set_xlim(-.55, len(x) - .3)
     save_figure(fig, "cross")
     plt.close(fig)
 
