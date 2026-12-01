@@ -1,0 +1,26 @@
+statistic,55k release (RQ1),140k release (RQ1),RQ2 cohort
+models,64,53,46
+votes,57477,135634,128971
+decided_votes,39716,98348,93511
+tie_votes,17761,37286,35460
+share_model_a,0.349,0.358,0.359
+share_model_b,0.342,0.367,0.367
+share_tie,0.309,0.159,0.158
+share_both_bad,0.000,0.116,0.117
+pairs,2016,1378,1035
+pairs_never_compared,741,175,0
+pairs_only_ties,30,2,0
+pairs_equal_wins,98,36,23
+pairs_under_10_decided,1259,224,7
+votes_per_pair_min,0,0,1
+votes_per_pair_median,6,83,119
+votes_per_pair_max,1073,429,429
+decided_per_pair_median,4,59.5,84
+votes_per_model_min,100,2,1538
+votes_per_model_median,1281.5,5613,5832.5
+votes_per_model_max,7387,10092,9853
+sessions,,115372,110358
+first_vote,,2025-04-17,2025-04-17
+last_vote,,2025-07-24,2025-07-24
+languages,,126,123
+top_languages,,"en 52%, pl 10%, und 9%","en 52%, pl 11%, und 9%"

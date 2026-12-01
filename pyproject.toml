@@ -13,6 +13,9 @@ dependencies = [
     "pytest",
 ]
 
+[project.optional-dependencies]
+notebooks = ["jupyterlab", "ipykernel"]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

@@ -45,11 +45,13 @@ Other descriptive facts about the cohort:
 
 - Votes were cast between 17 April and 24 July 2025, in 110,358 evaluation sessions.
 - Outcomes: 36% model A, 37% model B, 16% `tie`, 12% `both_bad`.
-- Prompts are in 123 languages; English is 52%, Polish 10%, Russian 7%.
+- Prompts are in 123 languages; English is 52%, Polish 11%; 9% are undetermined.
 - Votes per model range from 1,538 to 9,853 (median 5,832).
 - Votes per pair range from 1 to 429 (median 119); decided votes per pair have median 84. Seven of the 1,035 pairs have fewer than 10 decided votes.
 
-The rule guarantees one vote per pair, not many. Table: `cohort.csv`.
+The seven excluded models are the ones many others never met; for example `qwen3-coder-480b-a35b-instruct` has 2 votes and was never compared with 50 of the other 52 models (`excluded_models.csv`).
+
+The rule guarantees one vote per pair, not many. Tables: `data_description.csv`, `excluded_models.csv`; notebook: `notebooks/01_data.ipynb`.
 
 **Starting point.** Both rules put Gemini 2.5 Pro first. Under BT it leads Grok 4 by 29.0 Elo (1125.3 against 1096.3). Under the lottery it beats all 45 other models head to head, so it is a Condorcet winner, the unique maximal lottery gives it 100%, and the bipartisan set is that one model. Its closest matchups (`closest_matchups.csv`):
 

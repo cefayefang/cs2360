@@ -3,7 +3,7 @@
     python -m votedrop.experiments            # cohort, rq1, main
     python -m votedrop.experiments main       # one stage
 
-cohort : pick the RQ2 models from the votes (data.coverage_cohort).
+cohort : pick the RQ2 models from the votes (data.coverage_cohort) and describe the data.
 rq1    : BT top-1 and top-5 on the complete 55k and 140k releases.
 main   : RQ2 (BT vs maximal lottery on the cohort) and RQ3 (same deletions, both rules).
 The session bootstrap is separate: python -m votedrop.bootstrap
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from . import rules, search
-from .data import VoteTable, coverage_cohort, download_votes, download_votes_55k, load_votes
+from .data import VoteTable, cohort_votes, coverage_cohort, download_votes, download_votes_55k, load_votes
 from .style import (ACCENT, COLOR, FULL_WIDTH, MUTED, NEUTRAL, load_json, panel_title, save_figure,
                     save_json, save_table, use_style, y_grid)
 
@@ -33,22 +33,79 @@ def n_drops(result: dict) -> int:
 
 
 # --------------------------------------------------------------------------
+def describe(name: str, df: pd.DataFrame, models: list[str] | None = None) -> dict:
+    """Descriptive statistics of one sample: size, vote outcomes, and how well pairs are covered."""
+    t = VoteTable.from_votes(df, models)
+    if models is not None:
+        df = cohort_votes(df, models)
+    pairs = np.triu_indices(t.n_models, 1)
+    decided = (t.wins + t.wins.T)[pairs]
+    compared = decided + t.ties[pairs]
+    per_model = (t.wins + t.wins.T + t.ties).sum(1)
+    share = df["winner"].value_counts(normalize=True)
+    out = dict(sample=name, models=t.n_models, votes=t.n_votes, decided_votes=t.n_decided, tie_votes=t.n_ties,
+               share_model_a=share.get("model_a", 0.0), share_model_b=share.get("model_b", 0.0),
+               share_tie=share.get("tie", 0.0), share_both_bad=share.get("both_bad", 0.0),
+               pairs=len(decided), pairs_never_compared=int((compared == 0).sum()),
+               pairs_only_ties=int(((compared > 0) & (decided == 0)).sum()),
+               pairs_equal_wins=int(((decided > 0) & (t.wins[pairs] == t.wins.T[pairs])).sum()),
+               pairs_under_10_decided=int((decided < 10).sum()),
+               votes_per_pair_min=int(compared.min()), votes_per_pair_median=float(np.median(compared)),
+               votes_per_pair_max=int(compared.max()), decided_per_pair_median=float(np.median(decided)),
+               votes_per_model_min=int(per_model.min()), votes_per_model_median=float(np.median(per_model)),
+               votes_per_model_max=int(per_model.max()))
+    if "evaluation_session_id" in df:       # the 55k release has no session, language or time columns
+        when = pd.to_datetime(df["timestamp"])
+        languages = df["language"].value_counts(normalize=True)
+        out.update(sessions=int(df["evaluation_session_id"].nunique()), first_vote=str(when.min().date()),
+                   last_vote=str(when.max().date()), languages=int(df["language"].nunique()),
+                   top_languages=", ".join(f"{k} {100 * v:.0f}%" for k, v in languages.head(3).items()))
+    return out
+
+
 def run_cohort() -> None:
+    """Select the RQ2 cohort and describe the three samples (the data section of the report)."""
+    df = load_votes(download_votes())
     table, cohort = cohort_table()
     save_json(cohort, "cohort")
-    full = VoteTable.from_votes(load_votes(download_votes()))
+    rows = [describe("55k release (RQ1)", load_votes(download_votes_55k())),
+            describe("140k release (RQ1)", df),
+            describe("RQ2 cohort", df, cohort["models"])]
+    def show(v):
+        if isinstance(v, float):
+            return "" if np.isnan(v) else (f"{v:.3f}" if v < 1 else f"{v:g}")
+        return v
 
-    def describe(name, t):
-        pairs = np.triu_indices(t.n_models, 1)
-        decided = (t.wins + t.wins.T)[pairs]
-        compared = decided + t.ties[pairs]
-        return dict(sample=name, models=t.n_models, votes=t.n_votes, decided=t.n_decided, ties=t.n_ties,
-                    pairs=len(decided), never_compared=int((compared == 0).sum()),
-                    only_ties=int(((compared > 0) & (decided == 0)).sum()),
-                    equal_wins=int(((decided > 0) & (t.wins[pairs] == t.wins.T[pairs])).sum()),
-                    fewest_votes_in_a_pair=int(compared.min()))
+    frame = pd.DataFrame(rows).set_index("sample").T.map(show)
+    save_table(frame.rename_axis("statistic").reset_index(), "data_description")
+    full = VoteTable.from_votes(df)
+    excluded = sorted(set(full.models) - set(cohort["models"]))
+    per_model = dict(zip(full.models, (full.wins + full.wins.T + full.ties).sum(1)))
+    never = (full.wins + full.wins.T + full.ties) == 0
+    np.fill_diagonal(never, False)
+    save_table(pd.DataFrame([dict(model=m, votes=int(per_model[m]),
+                                  models_never_compared_with=int(never[full.models.index(m)].sum()))
+                             for m in excluded]), "excluded_models")
+    plot_data(table)
 
-    save_table(pd.DataFrame([describe("All 140k votes", full), describe("RQ2 cohort", table)]), "cohort")
+
+def plot_data(table: VoteTable) -> None:
+    """Data figure: how many decided votes each pair of cohort models has."""
+    import matplotlib.pyplot as plt
+
+    use_style()
+    pairs = np.triu_indices(table.n_models, 1)
+    decided = (table.wins + table.wins.T)[pairs]
+    fig, ax = plt.subplots(figsize=(3.6, 2.6), layout="constrained")
+    ax.hist(decided, bins=np.arange(0, decided.max() + 10, 10), color=COLOR["Maximal lottery"], alpha=.85)
+    ax.axvline(np.median(decided), color=MUTED, lw=.9, ls="--")
+    ax.annotate(f"median {np.median(decided):.0f}", (np.median(decided), ax.get_ylim()[1] * .93),
+                xytext=(4, 0), textcoords="offset points", color=MUTED)
+    ax.set_xlabel("Decided votes between a pair of models")
+    ax.set_ylabel("Number of pairs")
+    y_grid(ax)
+    save_figure(fig, "data")
+    plt.close(fig)
 
 
 # --------------------------------------------------------------------------

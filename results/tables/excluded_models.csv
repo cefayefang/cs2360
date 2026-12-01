@@ -1,0 +1,8 @@
+model,votes,models_never_compared_with
+gemini-2.0-flash-thinking-exp-01-21,366,32
+gemini-2.5-pro-preview-03-25,1389,27
+gemini-2.5-pro-preview-05-06,3255,10
+gpt-4o-2024-11-20,573,32
+gpt-4o-mini-2024-07-18,590,32
+qwen3-235b-a22b-instruct-2507,622,6
+qwen3-coder-480b-a35b-instruct,2,50
