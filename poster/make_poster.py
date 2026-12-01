@@ -402,10 +402,10 @@ def build() -> str:
     col.y += 2
 
     col.panel("7  Conclusion")
-    col.body("Switching from BT to a maximal lottery does not make first place safer. Both leaders fall to "
-             "a handful of votes.", 11.6, 14.8)
-    col.body("The rule changes which votes are decisive: one close matchup for the lottery, one model’s "
-             "overall record for BT.", 11.9, 15.2, weight=700)
+    col.body("Switching from BT to a maximal lottery does not make first place safer: both leaders fall "
+             "to a handful of votes.", 11.6, 14.8)
+    col.body("What differs is which votes matter. The lottery leader falls when one close matchup "
+             "flips. The BT leader falls when a rival’s losses are removed.", 11.9, 15.2, weight=700)
     col.close(BOTTOM)
 
     # references

@@ -3501,11 +3501,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <rect x="1086.6" y="911.75" width="330" height="143.25" rx="5.2" fill="#E3E3E3" />
 <text x="1102.600" y="942.75" fill="#22282A" font-size="18.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">7  Conclusion</text>
 <text x="1102.600" y="961.75" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">Switching from BT to a maximal lottery does not</text>
-<text x="1102.600" y="976.55" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">make first place safer. Both leaders fall to a handful of</text>
+<text x="1102.600" y="976.55" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">make first place safer: both leaders fall to a handful of</text>
 <text x="1102.600" y="991.35" fill="#22282A" font-size="11.6" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">votes.</text>
-<text x="1102.600" y="1010.90" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">The rule changes which votes are decisive: one</text>
-<text x="1102.600" y="1026.10" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">close matchup for the lottery, one model’s overall</text>
-<text x="1102.600" y="1041.30" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">record for BT.</text>
+<text x="1102.600" y="1010.90" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">What differs is which votes matter. The lottery</text>
+<text x="1102.600" y="1026.10" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">leader falls when one close matchup flips. The BT</text>
+<text x="1102.600" y="1041.30" fill="#22282A" font-size="11.9" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="700">leader falls when a rival’s losses are removed.</text>
 <text x="23.400" y="1068.40" fill="#22282A" font-size="9.1" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="800">References</text>
 <a xlink:href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/92d777fb721936613b6444b07c4ffc18-Abstract-Conference.html">
 <text x="90.000" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[1] Huang et al. Dropping Just a Handful of Preferences Can Change Top Large Language Model Rankings. ICLR 2026.</text>
@@ -3516,4 +3516,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <a xlink:href="https://arxiv.org/abs/2312.03121">
 <text x="890.637" y="1068.40" fill="#22282A" font-size="8.3" xml:space="preserve" font-family="Domine,Georgia,serif" font-weight="400">[3] Lanctot et al. Evaluating Agents using Social Choice Theory. arXiv:2312.03121.</text>
 </a>
-<text x="1217.097" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · b4b7e19</text></svg>
+<text x="1216.550" y="1068.40" fill="#295663" font-size="8.3" xml:space="preserve" font-family="Montserrat,Helvetica,Arial,sans-serif" font-weight="600">Code and results · cefayefang/cs2360 · 810b706</text></svg>
