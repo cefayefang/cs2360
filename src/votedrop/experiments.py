@@ -57,14 +57,17 @@ def run_rq1() -> None:
     rows = []
     for release, path in [("55k (Huang et al.)", download_votes_55k()), ("140k (2025)", download_votes())]:
         t = VoteTable.from_votes(load_votes(path))
+        elo = np.sort(rules.to_elo(rules.bt_scores(t)))[::-1]
         for k in (1, 5):
             r = search.bt_change(t, k)
             print(f"RQ1 {release} top-{k}: {r['upper']}", flush=True)
-            rows.append(dict(release=release, models=t.n_models, votes=t.n_votes, target=f"top-{k}", **r))
+            # gap_elo: score gap between place k and place k + 1 before any deletion
+            rows.append(dict(release=release, models=t.n_models, votes=t.n_votes, target=f"top-{k}",
+                             gap_elo=float(elo[k - 1] - elo[k]), **r))
     save_json(rows, "rq1")
     save_table(pd.DataFrame([dict(release=r["release"], models=r["models"], votes=r["votes"], target=r["target"],
                                   votes_removed=r["upper"], percent_of_votes=100 * r["upper"] / r["votes"],
-                                  before=", ".join(r["before"]), after=", ".join(r["after"]))
+                                  gap_elo=r["gap_elo"], before=", ".join(r["before"]), after=", ".join(r["after"]))
                              for r in rows]), "rq1")
 
 

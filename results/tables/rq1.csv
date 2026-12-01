@@ -1,5 +1,5 @@
-release,models,votes,target,votes_removed,percent_of_votes,before,after
-55k (Huang et al.),64,57477,top-1,2,0.00347965,gpt-4-1106-preview,gpt-4-0125-preview
-55k (Huang et al.),64,57477,top-5,3,0.00521948,"gpt-4-1106-preview, gpt-4-0125-preview, gpt-4-0314, gpt-4-0613, qwen1.5-72b-chat","gpt-4-1106-preview, gpt-4-0125-preview, gpt-4-0314, gpt-4-0613, mistral-medium"
-140k (2025),53,135634,top-1,62,0.0457113,gemini-2.5-pro,gemini-2.5-pro-preview-03-25
-140k (2025),53,135634,top-5,20,0.0147456,"gemini-2.5-pro, gemini-2.5-pro-preview-03-25, grok-4-0709, o3-2025-04-16, chatgpt-4o-latest-20250326","gemini-2.5-pro, gemini-2.5-pro-preview-03-25, grok-4-0709, o3-2025-04-16, gemini-2.5-pro-preview-05-06"
+release,models,votes,target,votes_removed,percent_of_votes,gap_elo,before,after
+55k (Huang et al.),64,57477,top-1,2,0.00347965,0.660338,gpt-4-1106-preview,gpt-4-0125-preview
+55k (Huang et al.),64,57477,top-5,3,0.00521948,2.42375,"gpt-4-1106-preview, gpt-4-0125-preview, gpt-4-0314, gpt-4-0613, qwen1.5-72b-chat","gpt-4-1106-preview, gpt-4-0125-preview, gpt-4-0314, gpt-4-0613, mistral-medium"
+140k (2025),53,135634,top-1,62,0.0457113,26.1917,gemini-2.5-pro,gemini-2.5-pro-preview-03-25
+140k (2025),53,135634,top-5,20,0.0147456,3.34097,"gemini-2.5-pro, gemini-2.5-pro-preview-03-25, grok-4-0709, o3-2025-04-16, chatgpt-4o-latest-20250326","gemini-2.5-pro, gemini-2.5-pro-preview-03-25, grok-4-0709, o3-2025-04-16, gemini-2.5-pro-preview-05-06"

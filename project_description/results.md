@@ -16,12 +16,16 @@ Every count was checked by removing the votes and recomputing the rule. **Upper 
 
 ## RQ1: BT on the complete releases
 
-| Release | Models | Votes | Top-1 | Top-5 |
-|---|---:|---:|---|---|
-| 55k (Huang et al.) | 64 | 57,477 | 2 votes (0.003%): `gpt-4-1106-preview` → `gpt-4-0125-preview` | 3 votes: `mistral-medium` replaces `qwen1.5-72b-chat` |
-| 140k (2025) | 53 | 135,634 | 62 votes (0.046%): `gemini-2.5-pro` → `gemini-2.5-pro-preview-03-25` | 20 votes: `gemini-2.5-pro-preview-05-06` replaces `chatgpt-4o-latest-20250326` |
+| Release | Votes | Target | Votes removed | Share of votes | Score gap before | Change |
+|---|---:|---|---:|---:|---:|---|
+| 55k (Huang et al.), 64 models | 57,477 | top-1 | 2 | 0.003% | 0.7 Elo | `gpt-4-1106-preview` → `gpt-4-0125-preview` |
+| | | top-5 | 3 | 0.005% | 2.4 Elo | `mistral-medium` replaces `qwen1.5-72b-chat` |
+| 140k (2025), 53 models | 135,634 | top-1 | 62 | 0.046% | 26.2 Elo | `gemini-2.5-pro` → `gemini-2.5-pro-preview-03-25` |
+| | | top-5 | 20 | 0.015% | 3.3 Elo | `gemini-2.5-pro-preview-05-06` replaces `chatgpt-4o-latest-20250326` |
 
-The two-vote change on the 55k release matches Huang et al. On the 2025 release the top-5 is easier to change than the top-1 because the fifth and sixth models are 3.3 Elo apart while the first and second are 26.2 apart. All four counts are AMIP upper bounds. Table: `rq1.csv`.
+"Score gap before" is the BT gap between the two places at the boundary (first and second for top-1, fifth and sixth for top-5) before any deletion.
+
+The two-vote change on the 55k release matches Huang et al. The 2025 release needs 31 times as many votes for the top-1 and has 2.4 times as many votes in total, so the difference is not a matter of dataset size: as a share of votes it is still 13 times larger. The count tracks the score gap. The 55k leader was ahead by 0.7 Elo, the 2025 leader by 26.2, and on the 2025 release the top-5 (gap 3.3 Elo) is easier to change than the top-1. All four counts are AMIP upper bounds. Table: `rq1.csv`.
 
 ## The RQ2 cohort
 
@@ -37,7 +41,15 @@ The rule (largest set of models in which every pair was compared at least once, 
 | Pairs with tie votes only | 2 | 0 |
 | Pairs with decided votes and equal wins | 36 | 23 |
 
-The rule guarantees one vote per pair, not many: the sparsest pair in the cohort has a single vote. Table: `cohort.csv`.
+Other descriptive facts about the cohort:
+
+- Votes were cast between 17 April and 24 July 2025, in 110,358 evaluation sessions.
+- Outcomes: 36% model A, 37% model B, 16% `tie`, 12% `both_bad`.
+- Prompts are in 123 languages; English is 52%, Polish 10%, Russian 7%.
+- Votes per model range from 1,538 to 9,853 (median 5,832).
+- Votes per pair range from 1 to 429 (median 119); decided votes per pair have median 84. Seven of the 1,035 pairs have fewer than 10 decided votes.
+
+The rule guarantees one vote per pair, not many. Table: `cohort.csv`.
 
 **Starting point.** Both rules put Gemini 2.5 Pro first. Under BT it leads Grok 4 by 29.0 Elo (1125.3 against 1096.3). Under the lottery it beats all 45 other models head to head, so it is a Condorcet winner, the unique maximal lottery gives it 100%, and the bipartisan set is that one model. Its closest matchups (`closest_matchups.csv`):
 

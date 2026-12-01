@@ -4,6 +4,7 @@
   "models": 64,
   "votes": 57477,
   "target": "top-1",
+  "gap_elo": 0.6603379064490582,
   "status": "verified",
   "before": [
    "gpt-4-1106-preview"
@@ -35,6 +36,7 @@
   "models": 64,
   "votes": 57477,
   "target": "top-5",
+  "gap_elo": 2.4237466121185207,
   "status": "verified",
   "before": [
    "gpt-4-1106-preview",
@@ -68,6 +70,7 @@
   "models": 53,
   "votes": 135634,
   "target": "top-1",
+  "gap_elo": 26.191708196757872,
   "status": "verified",
   "before": [
    "gemini-2.5-pro"
@@ -141,6 +144,7 @@
   "models": 53,
   "votes": 135634,
   "target": "top-5",
+  "gap_elo": 3.340971213200419,
   "status": "verified",
   "before": [
    "gemini-2.5-pro",
