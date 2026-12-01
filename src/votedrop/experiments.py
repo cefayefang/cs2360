@@ -84,6 +84,12 @@ def run_cohort() -> None:
     save_table(pd.DataFrame([dict(model=m, votes=int(per_model[m]),
                                   models_never_compared_with=int(never[full.models.index(m)].sum()))
                              for m in excluded]), "excluded_models")
+    # Which pairs of models were ever compared (cohort models first, then the excluded ones).
+    order = sorted(cohort["models"], key=lambda m: -per_model[m]) + sorted(excluded, key=lambda m: -per_model[m])
+    idx = [full.models.index(m) for m in order]
+    compared = (full.wins + full.wins.T + full.ties)[np.ix_(idx, idx)] > 0
+    save_json(dict(models=order, n_cohort=len(cohort["models"]),
+                   compared=["".join("1" if v else "0" for v in row) for row in compared]), "coverage")
     plot_data(table)
 
 
@@ -192,6 +198,7 @@ def run_main() -> None:
     save_table(pd.DataFrame(drops), "dropped_votes")
     if cw is not None:
         save_table(lottery_stages(table, cw, results["Lottery top-1"]), "lottery_stages")
+        save_table(removal_curve(table, cw, results["Lottery top-1"]), "removal_curve")
     bt_leader, lottery_leader = int(order[0]), rules.possible_leaders(M)[0]
     states = {"Original votes": snapshot(table, bt_leader, lottery_leader)}
     labels = {"Bipartisan set": "set-change", "Lottery top-1": "lottery", "BT top-1": "BT"}
@@ -242,6 +249,28 @@ def lottery_stages(table: VoteTable, cw: int, top1: dict) -> pd.DataFrame:
             leader_displaced=rules.best_lead(M, cw) < -rules.TOL,
             lottery="; ".join(f"{m} {100 * lo:.1f}%" if hi - lo < 1e-6 else f"{m} {100 * lo:.1f}-{100 * hi:.1f}%"
                               for m, (lo, hi) in sorted(ranges.items(), key=lambda kv: -kv[1][1]))))
+    return pd.DataFrame(rows)
+
+
+def removal_curve(table: VoteTable, cw: int, top1: dict) -> pd.DataFrame:
+    """Both rules as the leader's wins over its closest opponent are removed one at a time.
+
+    Runs from 0 to one vote past the smallest single-matchup deletion that displaces the leader.
+    """
+    leads = table.wins[cw] - table.wins[:, cw]
+    rival = min((j for j in range(table.n_models) if j != cw), key=lambda j: leads[j])
+    last = sum(x["n"] for x in top1["one_matchup"]) + 1 if top1.get("one_matchup") else int(leads[rival]) + 6
+    rows = []
+    for n in range(min(last, int(table.wins[cw, rival])) + 1):
+        after = table.without([dict(winner=table.models[cw], loser=table.models[rival], tie=False, n=n)])
+        elo = rules.to_elo(rules.bt_scores(after))
+        M = rules.margin_matrix(after.wins)
+        low, high = rules.weight_range(M, cw)
+        rows.append(dict(votes_removed=n, matchup=f"{after.wins[cw, rival]}-{after.wins[rival, cw]}",
+                         bt_lead_elo=float(elo[cw] - np.delete(elo, cw).max()),
+                         lottery_weight_min=low, lottery_weight_max=high,
+                         lottery_possible_leaders=", ".join(after.models[i] for i in rules.possible_leaders(M)),
+                         leader_displaced=rules.best_lead(M, cw) < -rules.TOL))
     return pd.DataFrame(rows)
 
 

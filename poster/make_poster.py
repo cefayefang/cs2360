@@ -154,6 +154,13 @@ class Column:
         self.y = top + height + 17
         return top
 
+    def bullet(self, text: str, size=10.65, lead=13.35, fill=GREY) -> None:
+        self.c.text(self.tx + 1, self.y, "•", size, "D", 400, fill)
+        for line in wrap(text, size, INNER - 11):
+            self.c.text(self.tx + 11, self.y, line, size, "D", 400, fill)
+            self.y += lead
+        self.y += 2.5
+
     def table(self, header: list[str], rows: list[list], xs: list[float], anchors: list[str],
               size=11.1, row_h=18.3, title: str | None = None) -> None:
         """Rows are lists of cells; a cell is text or (text, weight, fill). xs are offsets from the box edge."""
@@ -191,8 +198,10 @@ def load() -> dict:
     closest = pd.read_csv(TAB / "closest_matchups.csv")
     drops = pd.read_csv(TAB / "dropped_votes.csv")
     records = json.loads((RAW / "bootstrap.json").read_text())["replicates"]
+    curve = pd.read_csv(TAB / "removal_curve.csv")
+    coverage = json.loads((RAW / "coverage.json").read_text())
     return dict(main=main, cross=cross, rq1=rq1, desc=desc, boot=boot, stages=stages, closest=closest,
-                drops=drops, records=records)
+                drops=drops, records=records, curve=curve, coverage=coverage)
 
 
 NAMES = {"gemini-2.5-pro": "Gemini", "grok-4-0709": "Grok", "deepseek-r1-0528": "DeepSeek",
@@ -218,12 +227,12 @@ def build() -> str:
     n_votes = cohort["n_votes"]
     bt, lot, bip = res["BT top-1"], res["Lottery top-1"], res["Bipartisan set"]
     g = d["closest"].iloc[0]                       # the leader's closest matchup
-    full, coh = d["desc"]["140k release (RQ1)"], d["desc"]["RQ2 cohort"]
-    old1, old5, new1, new5 = (d["rq1"].iloc[k] for k in range(4))
+    old, full, coh = (d["desc"][k] for k in ("55k release (RQ1)", "140k release (RQ1)", "RQ2 cohort"))
     states = list(d["cross"]["states"].values())   # original, set change, lottery set, BT set
     s0, s_lot, s_bt = states[0], states[2], states[3]
-    stage = d["stages"].set_index("votes_removed")
     b_bt, b_lot, b_pair = d["boot"].iloc[0], d["boot"].iloc[1], d["boot"].iloc[2]
+    curve = d["curve"]
+    one_matchup = int(curve[curve.leader_displaced].votes_removed.min())
 
     # masthead
     c.rect(0, 0, 1440, 1080, "#FFFFFF")
@@ -239,34 +248,51 @@ def build() -> str:
     c.add(f'<a xlink:href="{link}">' + (HERE / "qr.svgfrag").read_text() + "</a>")
     c.text(1363, 121, "Arena dataset", 10.9, "M", 600, "#FFFFFF", "middle")
 
-    # ---------------- column 1
+    def pct(x):
+        return f"{100 * float(x):.0f}%"
+
+    def num(x):
+        return f"{int(float(x)):,}"
+
+    # ---------------- column 1: introduction, data
     col = Column(c, COLS[0])
     col.panel("1  Introduction", PANEL_BLUE)
-    col.body(f"LMArena ranks language models from human votes with a Bradley–Terry (BT) model. In an earlier "
-             f"release, removing two of {old1.votes:,} votes changed its winner [1].")
-    col.body("A maximal lottery [2, 3] reads the same votes differently. It looks at who leads each "
-             "head-to-head matchup and returns selection probabilities. Is its leader as easy to overturn, "
-             "and do the votes that move one rule move the other?")
-    col.y += 2
+    col.body("LMArena ranks language models from human votes with a Bradley–Terry (BT) model. How much "
+             "does first place rest on a few votes, and does the answer depend on how votes are aggregated?")
+    col.sub("Background")
+    col.body(f"Huang et al. [1] removed two of {int(float(old['votes'])):,} votes and changed the BT winner. "
+             "Lanctot et al. [3] proposed ranking models with voting rules such as the maximal lottery, which "
+             "reads who leads each head-to-head matchup. Khalaf et al. [2] applied it to Arena votes. No one "
+             "has asked how a lottery responds to vote removal.")
+    col.y += 1
     col.rq("RQ1", "Does BT’s fragility recur on newer data?")
     col.rq("RQ2", "On the same votes, how many deletions displace each rule’s leader?")
     col.rq("RQ3", "What do one rule’s decisive votes do to the other rule?")
     col.y -= 3
 
-    col.panel("2  Data and methods")
-    col.body("A vote compares two anonymous model answers: one wins, they tie, or both are bad. "
-             "RQ1 uses both full releases.")
-    col.sub("Choosing the models for RQ2–3")
-    col.body("A lottery needs a margin for every pair of models. A pair that never met gets 0, the same as "
-             "an even matchup. We keep the largest set of models in which every pair was compared at least "
-             "once, ties included. The rule never looks at who won.")
-    col.table(["2025 release", "All votes", "Our cohort"],
-              [["Models", full["models"], (coh["models"], 700, TEAL)],
-               ["Votes", f"{int(full['votes']):,}", (f"{int(coh['votes']):,}", 700, TEAL)],
-               ["Pairs never compared", full["pairs_never_compared"], (coh["pairs_never_compared"], 700, TEAL)]],
-              [8, 200, 284], ["start", "end", "end"])
-    col.note(f"The cohort’s votes date from April to July 2025. {int(coh['decided_votes']):,} name a winner "
-             f"and {int(coh['tie_votes']):,} are ties or “both bad.” All of them are kept.")
+    col.panel("2  Data")
+    col.body("We use two public LMArena releases of human preference votes (QR code above). In a vote a user "
+             "compares two anonymous model answers: one wins, they tie, or both are bad. We count the last "
+             "two as ties.")
+    col.table(["", "Earlier", "2025", "Our cohort"],
+              [["Models", num(old["models"]), num(full["models"]), (num(coh["models"]), 700, TEAL)],
+               ["Votes", num(old["votes"]), num(full["votes"]), (num(coh["votes"]), 700, TEAL)],
+               ["Tie votes"] + [pct(float(x["tie_votes"]) / float(x["votes"])) for x in (old, full)]
+               + [(pct(float(coh["tie_votes"]) / float(coh["votes"])), 700, TEAL)],
+               ["Pairs never compared", num(old["pairs_never_compared"]), num(full["pairs_never_compared"]),
+                (num(coh["pairs_never_compared"]), 700, TEAL)]],
+              [8, 162, 218, 284], ["start", "end", "end", "end"], size=10.6, row_h=17.4)
+    col.note("RQ1 uses both full releases. The 2025 votes date from April to July 2025.")
+    col.sub("Choosing the cohort for RQ2–3")
+    col.body("A lottery needs a margin for every pair of models. A pair that never met gets 0, the same as an "
+             "even matchup. We keep the largest set of models in which every pair was compared at least once, "
+             "ties included. The rule never looks at who won. All votes among those models are kept.")
+    figure_coverage(col, d["coverage"])
+    col.close(BOTTOM)
+
+    # ---------------- column 2: methods, RQ1
+    col = Column(c, COLS[1])
+    col.panel("3  Methods")
     col.sub("Bradley–Terry (BT)")
     col.formula("math_bt.svgfrag", 714.35, 37)
     col.body("Fit one strength per model across all opponents. A decided vote counts twice, a tie once each "
@@ -274,42 +300,42 @@ def build() -> str:
     col.sub("Maximal lottery [2]")
     col.formula("math_lottery.svgfrag", 801.6, 43)
     col.body("With W wins and L losses, M = (W − L)/(W + L + 2); ties are left out. Probabilities p maximize "
-             "the expected margin against the toughest rival j. The optimum need not be unique, so we check "
-             "every optimal lottery. The highest-probability model leads. A model that beats every rival "
-             "head-to-head gets probability 1.")
-    col.close(BOTTOM)
-
-    # ---------------- column 2
-    col = Column(c, COLS[1])
-    col.panel("2  Methods (continued)")
+             "the expected margin against the toughest rival j. A model that beats every rival gets "
+             "probability 1. The optimum need not be unique, so we check every optimal lottery.")
     col.sub("What counts as a change?")
-    col.body("BT: after refitting, another model scores strictly higher. Lottery: the old leader cannot be "
-             "first, even tied, in any optimal lottery. We also track the bipartisan set [2], the models "
-             "with positive probability in some optimal lottery.")
+    col.body("BT: after refitting, another model scores strictly higher. Lottery: the highest-probability "
+             "model leads, and it is displaced when it cannot be first, even tied, in any optimal lottery.")
+    col.body("An earlier warning is the bipartisan set [2]: the models with positive probability in some "
+             "optimal lottery. It grows when a rival first gets a chance of being picked.")
     col.sub("Finding the votes")
     col.body("BT: rank votes by their estimated effect on a score gap (AMIP [1]), remove the top n, refit, "
              "and repeat for every challenger.")
-    col.body("Lottery: a leader that beats every rival, by at least d votes, survives any d deletions. "
-             "From d + 1 upward we search every deletion set that could break the current optimal lottery, "
-             "until one works.")
-    col.note("≤ marks a verified upper bound. A bare value is exact: we proved that no smaller set works.")
+    col.body("Lottery: a leader that beats every rival by at least d votes survives any d deletions. From "
+             "d + 1 upward we search every deletion set that could break the current optimal lottery.")
+    col.note("≤ marks a verified upper bound. A bare value is exact: no smaller set works.")
 
-    col.panel("3  Results · RQ1")
+    col.panel("4  Results · RQ1")
     col.sub("Does BT’s fragility recur on newer data?")
-    col.table(["Release", "Votes", "Top-1", "Top-5"],
-              [["Earlier", f"{old1.votes:,}", (f"≤{old1.votes_removed}", 700, INK), f"≤{old5.votes_removed}"],
-               ["2025", f"{new1.votes:,}", (f"≤{new1.votes_removed}", 700, INK), f"≤{new5.votes_removed}"]],
-              [8, 165, 220, 285], ["start", "end", "end", "end"])
-    col.body(f"We reproduced the two-vote flip. The 2025 release needs {new1.votes_removed} votes "
-             f"({new1.percent_of_votes:.3f}%). The count follows the lead: the top two were "
-             f"{old1.gap_elo:.1f} Elo apart earlier and {new1.gap_elo:.1f} apart in 2025. A different set of "
-             f"{new5.votes_removed} votes changed the top five.")
+    rows = []
+    for k, r in enumerate(d["rq1"].itertuples()):
+        rows.append(["Earlier" if k == 0 else "2025" if k == 2 else "", r.target.replace("top-", "Top-"),
+                     (f"≤{r.votes_removed}", 700, INK), f"{r.percent_of_votes:.3f}%", f"{r.gap_elo:.1f}"])
+    col.table(["Release", "Change", "Votes", "Share", "Elo gap"], rows, [8, 70, 150, 215, 284],
+              ["start", "start", "end", "end", "end"], size=10.6, row_h=17.2)
+    r1, r3 = d["rq1"].iloc[0], d["rq1"].iloc[2]
+    col.body(f"We reproduced the two-vote flip. The 2025 release needs {r3.votes_removed} votes, still "
+             f"{r3.percent_of_votes:.3f}% of the data. The count follows the gap at the boundary: the top two "
+             f"were {r1.gap_elo:.1f} Elo apart earlier and {r3.gap_elo:.1f} apart in 2025. A different set of "
+             f"{d['rq1'].iloc[3].votes_removed} votes changed the 2025 top five, where the gap was "
+             f"{d['rq1'].iloc[3].gap_elo:.1f} Elo.")
+    col.close(BOTTOM)
 
-    col.panel("3  Results · RQ2")
+    # ---------------- column 3: RQ2, RQ3
+    col = Column(c, COLS[2])
+    col.panel("4  Results · RQ2")
     col.sub("How do the rules compare on the same votes?")
-    col.body(f"Both rules put Gemini 2.5 Pro first on {cohort['n_models']} models and {n_votes:,} votes. It "
-             f"beat all {cohort['n_models'] - 1} rivals head-to-head. Its narrowest lead was "
-             f"{g.wins}–{g.losses} over Grok 4.")
+    col.body(f"Both rules put Gemini 2.5 Pro first. It beat all {cohort['n_models'] - 1} rivals head-to-head, "
+             f"Grok 4 most narrowly ({g.wins}–{g.losses}).")
 
     def share(r):
         return f"{100 * r['upper'] / n_votes:.3f}%"
@@ -318,95 +344,59 @@ def build() -> str:
               [["displace the BT leader", (f"≤{bt['upper']}", 700, RED), share(bt)],
                ["displace the lottery leader", (str(lot["upper"]), 700, TEAL), share(lot)],
                ["change the bipartisan set", (str(bip["upper"]), 700, TEAL), share(bip)]],
-              [8, 222, 290], ["start", "end", "end"], size=11.3)
-    one = d["stages"].iloc[2]
-    word = {8: "Eight", 9: "Nine"}
-    col.body(f"{word.get(bip['upper'], bip['upper'])} deletions tie Gemini and Grok at 14–14 and let Grok "
-             f"into the set. {word.get(int(one.votes_removed), int(one.votes_removed))} put Grok ahead, yet Gemini keeps {float(lottery_text(one.lottery).split()[1][:-2]):.0f}%: "
-             f"Grok itself trails ChatGPT-4o and DeepSeek R1.")
-    col.body(f"Displacing Gemini takes {lot['upper']}: nine of its wins over Grok and four of ChatGPT-4o’s. "
-             f"No set of {lot['upper'] - 1} works.")
-    col.note(f"BT’s {bt['upper']} is an upper bound, so {bt['upper']}/{lot['upper']} is not a stability ratio. "
-             f"RQ3 is the like-for-like test.")
-    col.close(BOTTOM)
+              [8, 222, 284], ["start", "end", "end"], size=10.8, row_h=17.4)
+    figure_curve(col, curve, bip["upper"], one_matchup)
+    nine = curve.iloc[bip["upper"] + 1]
+    col.note(f"Figure 1. At {bip['upper']} the matchup ties and Grok enters the bipartisan set. At "
+             f"{bip['upper'] + 1} Grok leads it, yet Gemini keeps {100 * nine.lottery_weight_min:.0f}% because "
+             f"Grok trails ChatGPT-4o and DeepSeek R1. Gemini falls at {one_matchup}.")
+    col.body(f"Also removing four ChatGPT-4o wins over Grok displaces Gemini with {lot['upper']} votes. No set "
+             f"of {lot['upper'] - 1} works.")
 
-    # ---------------- column 3
-    col = Column(c, COLS[2])
-    col.panel("3  Results · RQ3")
+    col.panel("4  Results · RQ3")
     col.sub("What do one rule’s votes do to the other?")
-    col.body("We removed each rule’s deletion set and recomputed both rules. The two sets share no vote.")
     figure_cross(col, s0, s_lot, s_bt, lot["upper"], bt["upper"])
-    col.note(f"Figure 1. The lottery’s {lot['upper']} votes cost Gemini "
-             f"{s0['bt_lead_elo'] - s_lot['bt_lead_elo']:.1f} Elo in BT and left it first. BT’s {bt['upper']} "
-             f"votes left the lottery at 100% Gemini.")
-    col.sub("Where the votes came from")
     n_models = d["drops"][d["drops"].deletion == "BT top-1"].winner.nunique()
-    col.table(["Deletion set", "Removed votes"],
-              [[(f"Lottery ({lot['upper']})", 700, INK), "9 Gemini wins over Grok"],
-               ["", "4 ChatGPT-4o wins over Grok"],
-               [(f"BT ({bt['upper']})", 700, INK), f"{bt['upper']} wins over Grok by {n_models} other models"]],
-              [8, 92], ["start", "start"], size=10.8)
-    col.body("The lottery set reverses one pivotal matchup and weakens the model that held Grok back. "
-             f"For BT these are {lot['upper']} votes among {n_votes:,}.")
-    col.body("The BT set erases Grok’s losses to weaker models, which lifts its score past Gemini’s. None of "
-             "those votes involves Gemini, so Gemini still beats every rival and the lottery does not move.")
-    col.sub("Gemini’s narrowest leads")
-    pretty = {"grok-4-0709": "Grok 4", "llama-4-maverick-03-26-experimental": "Llama 4 Maverick Exp.",
-              "chatgpt-4o-latest-20250326": "ChatGPT-4o", "kimi-k2-0711-preview": "Kimi K2"}
-    col.table(["Opponent", "Gemini wins", "Losses", "Lead"],
-              [[pretty.get(r.opponent, r.opponent), str(r.wins), str(r.losses),
-                (str(r.lead), 700, TEAL if k == 0 else INK)] for k, r in enumerate(d["closest"].head(4).itertuples())],
-              [8, 190, 240, 284], ["start", "end", "end", "end"], size=10.4, row_h=17.2)
-    col.sub("Why nine votes are not enough")
-    rows = []
-    for n in (0, bip["upper"], bip["upper"] + 1, lot["upper"]):
-        r = stage.loc[n]
-        rows.append([str(n), r.closest_matchup.replace("-", "–"),
-                     (lottery_text(r.lottery), 400, RED if r.leader_displaced else INK)])
-    col.table(["Cut", "Gemini–Grok", "Optimal lottery"], rows, [8, 40, 108],
-              ["start", "start", "start"], size=10, row_h=17.2)
-    col.body("Beating the leader head-to-head is not enough. Grok also has to escape the models that beat it.")
-    col.y += 1
-    col.body("The lottery is sensitive to who leads one pivotal matchup. BT is sensitive to a model’s "
-             "overall record.", 11.9, 15.2, weight=700)
+    col.note(f"Figure 2. Each rule’s deletion set, applied to both rules. The two sets share no vote.")
+    col.body(f"The lottery set reverses one pivotal matchup. For BT it is {lot['upper']} votes among "
+             f"{n_votes:,}: Gemini loses {s0['bt_lead_elo'] - s_lot['bt_lead_elo']:.1f} Elo and stays first.")
+    col.body(f"The BT set is {bt['upper']} wins over Grok by {n_models} other models. Grok’s score passes "
+             f"Gemini’s, but no Gemini vote is touched, so the lottery does not move.")
     col.close(BOTTOM)
 
-    # ---------------- column 4
+    # ---------------- column 4: bootstrap, discussion, conclusion
     col = Column(c, COLS[3])
-    col.panel("4  Session bootstrap", PANEL_BLUE)
+    col.panel("5  Session bootstrap", PANEL_BLUE)
     col.sub("Does this hold for another sample of users?")
-    col.body(f"We resampled the {int(coh['sessions']):,} voting sessions with replacement "
-             f"{int(b_bt.replicates)} times, kept the {cohort['n_models']} models, and reran both searches.",
-             11.2, 14)
-    figure_bootstrap(col, b_bt, b_lot, bt["upper"], lot["upper"])
     reps = int(b_bt.replicates)
-    col.table([f"In {reps} resamples", "BT", "Lottery"],
-              [["Gemini is still the leader", (f"{int(b_bt.same_leader_as_original)}", 700, RED),
-                (f"{int(b_lot.same_leader_as_original)}", 700, TEAL)],
-               ["No unique leader", f"{int(b_bt.ambiguous_baseline)}", f"{int(b_lot.ambiguous_baseline)}"]],
-              [8, 225, 290], ["start", "end", "end"], size=10.6, row_h=17.5)
-    col.note(f"BT needed more votes than the lottery in all {int(b_pair.with_a_count)} resamples with a "
-             f"unique lottery leader. The ranges show sampling variation, not confidence intervals.")
+    col.body(f"We resampled the {int(float(coh['sessions'])):,} voting sessions with replacement {reps} times, kept "
+             f"the {cohort['n_models']} models, and reran both searches.", 11.2, 14)
+    figure_swarm(col, d["records"], b_bt, b_lot, bt["upper"], lot["upper"])
+    col.note(f"Figure 3. BT needed more votes than the lottery in all {int(b_pair.with_a_count)} resamples "
+             f"with a unique lottery leader. Gemini led BT in {int(b_bt.same_leader_as_original)} of {reps} "
+             f"resamples and the lottery in {int(b_lot.same_leader_as_original)}.")
 
-    col.panel("5  Discussion")
+    col.panel("6  Discussion")
     col.sub("Two rules, two kinds of fragility")
     pair_votes = int(g.wins + g.losses)
     col.body(f"Both leaders fall to under 0.1% of the votes, but to different votes. The lottery reads each "
              f"matchup separately, so its closest one sets the threshold: Gemini and Grok share only "
-             f"{pair_votes} decided votes. BT pools all matchups, yet a challenger rises when its "
-             f"losses elsewhere disappear.", 11.9, 15.2)
-    col.sub("What this means for leaderboards")
-    col.body("A rule that reads head-to-head results needs enough votes in every matchup. A rule that pools "
-             "them needs enough votes per model. Reporting the smallest decisive set next to the leader shows "
-             "how much the top spot rests on.", 11.9, 15.2)
-    col.note(f"Limits: BT counts are upper bounds. The cohort guarantees one vote per pair, not many. "
-             f"“Leader” is our reading of a lottery: after {lot['upper']} deletions Gemini still holds "
-             f"{100 * s_lot['lottery_leader_weight'][0]:.0f}%.")
+             f"{pair_votes} decided votes. BT pools all matchups, yet a challenger rises when its losses "
+             f"elsewhere disappear.", 11.6, 14.8)
+    col.body("A head-to-head rule needs enough votes in every matchup; a pooling rule needs enough per "
+             "model.", 11.6, 14.8)
+    col.sub("Limitations")
+    col.bullet("BT counts are upper bounds; we have no lower bound.")
+    col.bullet("The cohort guarantees one vote per pair, not many.")
+    col.bullet(f"“Leader” is our reading of a lottery. After {lot['upper']} deletions Gemini still holds "
+               f"{100 * s_lot['lottery_leader_weight'][0]:.0f}%.")
+    col.bullet("Deletions only, on one cohort.")
+    col.y += 2
 
-    col.panel("6  Conclusion")
+    col.panel("7  Conclusion")
     col.body(f"Targeted deletions changed the BT winner in both releases. On shared votes, {lot['upper']} "
              f"deletions displaced the lottery leader and {bt['upper']} the BT leader. Neither set moved the "
-             f"other rule.", 11.9, 15.2)
+             f"other rule.", 11.6, 14.8)
     col.body("A leaderboard’s weak point depends on its aggregation rule: one pivotal matchup for the "
              "lottery, one model’s overall record for BT.", 11.9, 15.2, weight=700)
     col.close(BOTTOM)
@@ -439,21 +429,100 @@ def build() -> str:
     return (head + (HERE / "font_license.svgfrag").read_text() + _fonts_css + "\n".join(c.out) + "</svg>\n")
 
 
-def figure_cross(col: Column, s0: dict, s_lot: dict, s_bt: dict, n_lot: int, n_bt: int) -> None:
-    """Figure 1: BT lead (left) and lottery probabilities (right) in three states."""
+def figure_coverage(col: Column, cov: dict) -> None:
+    """Which pairs of models were ever compared: one small square per pair."""
     c = col.c
-    top = col.box(188)
+    n, k = len(cov["models"]), cov["n_cohort"]
+    cell = 2.9
+    size = n * cell
+    top = col.box(size + 22)
+    x0, y0 = col.tx + 10, top + 11
+    for i, row in enumerate(cov["compared"]):
+        for j, v in enumerate(row):
+            if i == j:
+                continue
+            inside = i < k and j < k
+            fill = (TEAL if inside else "#9DB3BA") if v == "1" else "#F3D9D3"
+            c.rect(x0 + j * cell, y0 + i * cell, cell - 0.35, cell - 0.35, fill)
+    edge = k * cell - 0.2
+    c.line(x0, y0 + edge, x0 + size, y0 + edge, INK, 0.6)
+    c.line(x0 + edge, y0, x0 + edge, y0 + size, INK, 0.6)
+    tx = x0 + size + 12
+    c.text(tx, top + 22, "Was each pair of", 9.4, "M", 600)
+    c.text(tx, top + 33.5, "models compared?", 9.4, "M", 600)
+    y = top + 52
+    for fill, lines in [(TEAL, ["Yes, both models", "in the cohort"]), ("#9DB3BA", ["Yes, one model", "left out"]),
+                        ("#F3D9D3", ["Never compared"])]:
+        c.rect(tx, y - 7, 8, 8, fill)
+        for line in lines:
+            c.text(tx + 12, y, line, 8.6, "M", 600, GREY)
+            y += 10.5
+        y += 5
+    y += 4
+    for line in [f"{n} models, most votes", "first. Lines mark the", f"{k} cohort models."]:
+        c.text(tx, y, line, 8.6, "M", 600, GREY)
+        y += 10.5
+
+
+def figure_curve(col: Column, curve: pd.DataFrame, tie_at: int, displaced_at: int) -> None:
+    """Figure 1: both rules as Gemini's wins over Grok are removed one at a time."""
+    c = col.c
+    top = col.box(170)
+    left = col.tx + 8
+    c.text(left, top + 14, "Removing Gemini’s wins over Grok, one at a time", 10.2, "M", 600)
+    x0, x1, y0, y1 = left + 30, col.tx + INNER - 14, top + 138, top + 32
+    n_max = int(curve.votes_removed.max())
+
+    def px(n):
+        return x0 + (x1 - x0) * n / n_max
+
+    def py(v):                       # v in [0, 1]
+        return y0 - (y0 - y1) * v
+
+    for v in (0, .5, 1):
+        c.line(x0, py(v), x1, py(v), "#DEE5E6", 0.6)
+        c.text(x0 - 5, py(v) + 3, f"{100 * v:.0f}%", 8.2, "M", 600, GREY, "end")
+    for n in range(0, n_max + 1, 2):
+        c.text(px(n), y0 + 11, str(n), 8.2, "M", 600, GREY, "middle")
+    c.text((x0 + x1) / 2, y0 + 23, "Gemini wins over Grok removed", 8.8, "M", 600, INK, "middle")
+    base = curve.bt_lead_elo.iloc[0]
+    # BT: share of the original Elo lead that remains
+    pts = " ".join(f"{px(r.votes_removed):.2f},{py(r.bt_lead_elo / base):.2f}" for r in curve.itertuples())
+    c.add(f'<polyline points="{pts}" fill="none" stroke="{RED}" stroke-width="1.6" />')
+    # lottery: Gemini's probability (a vertical range where the optimum is not unique)
+    pts = " ".join(f"{px(r.votes_removed):.2f},{py(r.lottery_weight_max if r.votes_removed <= tie_at else r.lottery_weight_min):.2f}"
+                   for r in curve.itertuples())
+    c.add(f'<polyline points="{pts}" fill="none" stroke="{TEAL}" stroke-width="1.6" />')
+    tie = curve.iloc[tie_at]
+    c.line(px(tie_at), py(tie.lottery_weight_max), px(tie_at), py(tie.lottery_weight_min), TEAL, 1.6)
+    for r in curve.itertuples():
+        v = r.lottery_weight_max if r.votes_removed <= tie_at else r.lottery_weight_min
+        hollow = r.leader_displaced
+        c.add(f'<circle cx="{px(r.votes_removed):.2f}" cy="{py(v):.2f}" r="2.1" fill="{"#FFFFFF" if hollow else TEAL}" '
+              f'stroke="{TEAL}" stroke-width="0.9" />')
+    last = curve.iloc[-1]
+    c.text(x1, py(last.bt_lead_elo / base) + 11, f"BT lead (share of {base:.1f} Elo)", 8.4, "M", 600, RED, "end")
+    c.text(px(.4), py(.86), "Gemini’s lottery", 8.4, "M", 600, TEAL)
+    c.text(px(.4), py(.86) + 10, "probability", 8.4, "M", 600, TEAL)
+    c.text(px(tie_at) - 4, py(.60), f"tie at {tie_at}", 8.2, "M", 600, INK, "end")
+    c.line(px(displaced_at), py(curve.iloc[displaced_at].lottery_weight_min) + 4, px(displaced_at), py(.16), INK, 0.5)
+    c.text(px(displaced_at), py(.07), "no longer first", 8.2, "M", 600, INK, "end")
+
+
+def figure_cross(col: Column, s0: dict, s_lot: dict, s_bt: dict, n_lot: int, n_bt: int) -> None:
+    """Figure 2: BT lead (left) and lottery probabilities (right) in three states."""
+    c = col.c
+    top = col.box(184)
     left = col.tx
-    c.text(left + 8, top + 14, "Same deleted votes, both rules", 10.6, "M", 600)
+    c.text(left + 8, top + 14, "Same deleted votes, both rules", 10.2, "M", 600)
     states = [s0, s_lot, s_bt]
     labels = [("Original", "votes"), (f"−{n_lot} votes", "lottery set"), (f"−{n_bt} votes", "BT set")]
-    base, height = top + 148, 96
+    base, height = top + 144, 94
 
-    # (a) BT lead in Elo
     x0, w = left + 12, 126
-    c.text(x0, top + 32, "BT lead of Gemini (Elo)", 8.8, "M", 600, GREY)
+    c.text(x0, top + 31, "BT lead of Gemini (Elo)", 8.8, "M", 600, GREY)
     c.line(x0, base, x0 + w, base, "#647174", 0.7)
-    scale = height / 32.0
+    scale = height / 33.0
     for k, (s, lab) in enumerate(zip(states, labels)):
         cx = x0 + 21 + k * 42
         v = s["bt_lead_elo"]
@@ -467,16 +536,14 @@ def figure_cross(col: Column, s0: dict, s_lot: dict, s_bt: dict, n_lot: int, n_b
         c.text(cx, base + 21.5, lab[1], 7.9, "M", 600, GREY, "middle")
     c.text(x0 + 21 + 84, base - 16, "Grok first", 8.2, "M", 600, RED, "middle")
 
-    # (b) lottery probabilities
     x0 = left + 162
-    c.text(x0, top + 32, "Lottery probability", 8.8, "M", 600, GREY)
+    c.text(x0, top + 31, "Lottery probability", 8.8, "M", 600, GREY)
     c.line(x0, base, x0 + w, base, "#647174", 0.7)
     colors = {"gemini-2.5-pro": TEAL, "grok-4-0709": RED, "deepseek-r1-0528": PURPLE}
     for k, (s, lab) in enumerate(zip(states, labels)):
         cx = x0 + 21 + k * 42
         y = base
-        order = sorted(s["bipartisan_set"], key=lambda m: m != "gemini-2.5-pro")
-        order = ["gemini-2.5-pro"] + sorted((m for m in order if m != "gemini-2.5-pro"),
+        order = ["gemini-2.5-pro"] + sorted((m for m in s["bipartisan_set"] if m != "gemini-2.5-pro"),
                                              key=lambda m: -s["bipartisan_set"][m][0])
         for m in order:
             p = s["bipartisan_set"][m][0]
@@ -490,48 +557,47 @@ def figure_cross(col: Column, s0: dict, s_lot: dict, s_bt: dict, n_lot: int, n_b
     c.text(x0 + 21 + 42, base - height - 4, "Grok first", 8.2, "M", 600, RED, "middle")
     lx = left + 62
     for name, colour in [("Gemini 2.5 Pro", TEAL), ("Grok 4", RED), ("DeepSeek R1", PURPLE)]:
-        c.rect(lx, top + 174, 8, 8, colour)
-        c.text(lx + 11, top + 181.2, name, 8.2, "M", 600, GREY)
+        c.rect(lx, top + 170, 8, 8, colour)
+        c.text(lx + 11, top + 177.2, name, 8.2, "M", 600, GREY)
         lx += width(name, 8.2, "M", 600) + 26
 
 
-def figure_bootstrap(col: Column, b_bt, b_lot, orig_bt: int, orig_lot: int) -> None:
-    """Dot-and-range chart of the bootstrap deletion counts on a log axis."""
+def figure_swarm(col: Column, records: list[dict], b_bt, b_lot, orig_bt: int, orig_lot: int) -> None:
+    """Figure 3: every bootstrap deletion count as a dot, on a log axis."""
     import math
+    import random
 
     c = col.c
-    top = col.box(112)
+    top = col.box(196)
     left, right = col.tx + 8, col.tx + INNER - 8
-    c.text(left, top + 14, "Votes removed to displace the leader", 10.6, "M", 600)
-    hy = top + 30
-    c.text(left, hy, "Rule", 8.7, "M", 600, GREY)
-    c.text(left + 128, hy, "Middle 95% of resamples", 8.2, "M", 600, GREY, "middle")
-    c.text(right - 40, hy, "Median", 8.5, "M", 600, GREY, "end")
-    c.text(right, hy, "Original", 8.5, "M", 600, GREY, "end")
-    c.line(left, hy + 3.5, right, hy + 3.5, "#738386", 0.65)
-    a0, a1 = left + 82, left + 176
+    c.text(left, top + 14, "Votes removed to displace the leader", 10.2, "M", 600)
+    a0, a1 = left + 86, right - 4
 
     def px(v):
-        return a0 + (a1 - a0) * math.log10(v) / math.log10(300)
+        return a0 + (a1 - a0) * math.log10(v) / math.log10(200)
 
-    for tick in (1, 10, 100, 300):
-        c.line(px(tick), hy + 7, px(tick), top + 86, "#DEE5E6", 0.6)
-        c.text(px(tick), top + 96, str(tick), 7.15, "M", 600, GREY, "middle")
-    c.text(left, top + 96, "Log scale", 7.8, "M", 600, GREY)
-    c.text(left, top + 106.5, "Dot = median of resamples. Diamond = original sample.", 7.6, "M", 600, GREY)
-    for k, (name, b, orig, colour) in enumerate([("BT", b_bt, orig_bt, RED), ("Maximal lottery", b_lot, orig_lot, TEAL)]):
-        y = top + 50 + k * 21
-        lo, hi, med = b.p2_5, b.p97_5, b["median"]
-        c.text(left, y + 2.8, name, 9.7)
-        c.line(px(lo), y, px(hi), y, colour, 1.8)
-        for v in (lo, hi):
-            c.line(px(v), y - 2.6, px(v), y + 2.6, colour, 0.9)
-        c.add(f'<circle cx="{px(med):.2f}" cy="{y:.2f}" r="2.9" fill="{colour}" />')
+    axis = top + 168
+    for tick in (1, 2, 5, 10, 20, 50, 100, 200):
+        c.line(px(tick), top + 24, px(tick), axis, "#DEE5E6", 0.6)
+        c.text(px(tick), axis + 10, str(tick), 7.6, "M", 600, GREY, "middle")
+    c.text(left, axis + 10, "Log scale", 7.8, "M", 600, GREY)
+    rng = random.Random(2360)
+    for k, (key, name, b, orig, colour) in enumerate([("bt", "BT", b_bt, orig_bt, RED),
+                                                      ("lottery", "Maximal lottery", b_lot, orig_lot, TEAL)]):
+        y = top + 58 + k * 68
+        c.text(left, y - 4, name, 9.7)
+        c.text(left, y + 8, f"median {b['median']:.0f}", 8.2, "M", 600, colour)
+        c.text(left, y + 18, f"95%: {b.p2_5:.0f}–{b.p97_5:.0f}", 8.2, "M", 600, GREY)
+        for r in records:
+            v = r[key]["upper"]
+            if v is not None:
+                c.add(f'<circle cx="{px(v):.2f}" cy="{y + rng.uniform(-24, 24):.2f}" r="1.5" fill="{colour}" '
+                      f'fill-opacity="0.38" />')
+        c.line(px(b["median"]), y - 27, px(b["median"]), y + 27, INK, 1.1)
         ox = px(orig)
-        c.add(f'<path d="M{ox:.2f} {y - 7.6:.2f} l3 3 l-3 3 l-3 -3 z" fill="{INK}" />')
-        c.text(left + 204, y + 2.9, f"{lo:.0f}–{hi:.0f}", 9.15, "D", 400, GREY, "middle")
-        c.text(right - 40, y + 3, f"{med:.0f}", 10.25, "D", 700, colour, "end")
-        c.text(right, y + 3, f"{orig}", 10.25, "D", 700, colour, "end")
+        c.add(f'<path d="M{ox:.2f} {y - 35:.2f} l3.2 3.2 l-3.2 3.2 l-3.2 -3.2 z" fill="{INK}" />')
+    c.text(right, top + 190, "Dot = one resample. Line = median. Diamond = original sample.", 7.4, "M", 600,
+           GREY, "end")
 
 
 if __name__ == "__main__":
