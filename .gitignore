@@ -1,8 +1,18 @@
+# Python / local environment
 .venv/
-data/
 __pycache__/
+*.py[cod]
 *.egg-info/
+.pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
-.pytest_cache/
-reference paper/*.pdf
+
+# Downloaded Arena parquet files (fetched automatically from Hugging Face)
+data/
+
+# Local-only writing, poster, course docs, and reference PDFs
+paper/
+paper.zip
+poster/
+project_description/
+reference paper/

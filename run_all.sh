@@ -4,7 +4,11 @@
 #   ./run_all.sh bootstrap    200-replicate session bootstrap (slow)
 set -euo pipefail
 cd "$(dirname "$0")"
-PY=.venv/bin/python
+if [ -x .venv/bin/python ]; then
+    PY=.venv/bin/python
+else
+    PY=python3
+fi
 case "${1:-main}" in
     main) "$PY" -m pytest -q && "$PY" -m votedrop.experiments cohort rq1 main ;;
     bootstrap) shift; "$PY" -m votedrop.bootstrap "$@" ;;
